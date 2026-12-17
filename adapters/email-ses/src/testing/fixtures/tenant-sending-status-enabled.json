@@ -1,0 +1,21 @@
+{
+  "version": "0",
+  "id": "a1b2c3d4-0000-4000-8000-000000000011",
+  "detail-type": "Sending Status Enabled",
+  "source": "aws.ses",
+  "account": "123456789012",
+  "time": "2026-11-17T21:58:11Z",
+  "region": "us-east-1",
+  "resources": ["arn:aws:ses:us-east-1:123456789012:tenant/tenant-a/tn-0000000000000000000000000"],
+  "detail": {
+    "version": "1.0.0",
+    "data": {
+      "origin": "CUSTOMER_MANAGED",
+      "record": {
+        "status": "ENABLED",
+        "cause": "Status manually updated.",
+        "lastUpdatedTimestamp": [2026, 11, 17, 21, 58, 11, 665000000]
+      }
+    }
+  }
+}

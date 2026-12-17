@@ -1,0 +1,19 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    "lib": ["ES2024", "DOM"],
+    "types": ["node"]
+  },
+  "include": ["src"],
+  "references": [
+    { "path": "../../core" },
+    { "path": "../../composition" },
+    { "path": "../../adapters/node-http" },
+    { "path": "../../adapters/postgres" },
+    { "path": "../../adapters/smtp" },
+    { "path": "../../adapters/sql" },
+    { "path": "../../adapters/webcrypto" }
+  ]
+}

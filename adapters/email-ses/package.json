@@ -1,0 +1,21 @@
+{
+  "name": "@customer-lite/adapter-email-ses",
+  "version": "0.0.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "dependencies": {
+    "@customer-lite/adapter-webcrypto": "workspace:*",
+    "@customer-lite/core": "workspace:*",
+    "aws4fetch": "1.0.20",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@customer-lite/testing-contracts": "workspace:*",
+    "vitest": "4.1.12"
+  }
+}

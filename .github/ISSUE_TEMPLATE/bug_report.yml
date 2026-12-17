@@ -1,0 +1,56 @@
+name: Bug report
+description: Report something in Customer.lite that does not work as documented.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Security issues:** do not open an issue. Report them privately as described in SECURITY.md.
+
+        **Never paste secrets, API keys, tokens, environment variable values, account details, or personal data of your customers** (such as email addresses). Replace them with placeholders, and redact logs and configuration. If you pasted a secret by mistake, rotate it: editing the issue does not remove it from the issue history.
+
+        External pull requests are not accepted yet.
+  - type: dropdown
+    id: deployment
+    attributes:
+      label: Where it runs
+      options:
+        - Managed service
+        - Self-hosted on Cloudflare
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      description: Required if you self-host.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: Include error messages and the API action, MCP tool, or dashboard page involved.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: checkboxes
+    id: no-secrets
+    attributes:
+      label: Before you submit
+      options:
+        - label: This issue contains no secrets, API keys, environment variable values, account details, or personal data of my customers.
+          required: true

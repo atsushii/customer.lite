@@ -1,0 +1,32 @@
+{
+  "name": "@customer-lite/adapter-auth-better-auth",
+  "version": "0.0.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@better-auth/cimd": "1.7.25",
+    "@better-auth/core": "1.7.25",
+    "@better-auth/mcp": "1.7.25",
+    "@better-auth/oauth-provider": "1.7.25",
+    "@customer-lite/adapter-webcrypto": "workspace:*",
+    "@customer-lite/core": "workspace:*",
+    "better-auth": "1.7.25",
+    "kysely": "0.29.8"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.6.0",
+    "@cloudflare/workers-types": "5.20261107.1",
+    "@customer-lite/adapter-cloudflare": "workspace:*",
+    "@customer-lite/adapter-postgres": "workspace:*",
+    "@electric-sql/pglite": "0.6.1",
+    "@types/node": "24.19.2",
+    "@types/pg": "8.23.1",
+    "pg": "8.23.1",
+    "vitest": "4.1.12",
+    "wrangler": "4.158.0"
+  }
+}

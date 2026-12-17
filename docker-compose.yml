@@ -1,0 +1,82 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Customer.lite on Node and Postgres (ADR 0079, decision 25): postgres:17 and the
+# image's `all`, which runs every service in one process. A local trial at
+# http://localhost:3000; in production, put a TLS proxy in front.
+#
+#   cp .env.example .env       # then fill in every value
+#   sh scripts/build-node-image.sh customer-lite:local
+#   docker compose up -d
+#
+# Or run a published image instead of building one:
+# CUSTOMER_LITE_IMAGE=ghcr.io/atsushii/customer.lite:<version> in .env.
+#
+# No password has a default: compose refuses to start while one is empty.
+name: customer-lite
+
+services:
+  postgres:
+    image: postgres:17@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9
+    environment:
+      # The image's superuser needs one for its first start; postgres-init.sh
+      # then removes it, so the superuser logs in only inside the container.
+      POSTGRES_PASSWORD: ${CUSTOMER_LITE_OWNER_PASSWORD:?set CUSTOMER_LITE_OWNER_PASSWORD in .env}
+      POSTGRES_DB: customer_lite
+      # The C collation and character classification apps/node requires
+      # (ADR 0079, decision 6).
+      POSTGRES_INITDB_ARGS: --locale=C --encoding=UTF8
+      CUSTOMER_LITE_OWNER_PASSWORD: ${CUSTOMER_LITE_OWNER_PASSWORD:?set CUSTOMER_LITE_OWNER_PASSWORD in .env}
+      CUSTOMER_LITE_APP_PASSWORD: ${CUSTOMER_LITE_APP_PASSWORD:?set CUSTOMER_LITE_APP_PASSWORD in .env}
+    # One `all` opens up to 52 sessions and its migrations one more (apps/node,
+    # database.ts): this leaves room for one process at a time and some psql. Add
+    # 52 for each other process on the database, 53 if it also migrates.
+    command: ["postgres", "-c", "max_connections=100"]
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./docker/postgres-init.sh:/docker-entrypoint-initdb.d/customer-lite-roles.sh:ro
+    # No published port: only the services on this network reach it.
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "customer_lite"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  customer-lite:
+    image: ${CUSTOMER_LITE_IMAGE:-customer-lite:local}
+    command: ["all"]
+    # Every setting of .env.example. The two database URLs below are built
+    # from the passwords: the compose network is not loopback, so they say
+    # sslmode=disable (ADR 0079, decision 23).
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://customer_lite_app:${CUSTOMER_LITE_APP_PASSWORD:?set CUSTOMER_LITE_APP_PASSWORD in .env}@postgres:5432/customer_lite?sslmode=disable
+      MIGRATION_DATABASE_URL: postgres://customer_lite_owner:${CUSTOMER_LITE_OWNER_PASSWORD:?set CUSTOMER_LITE_OWNER_PASSWORD in .env}@postgres:5432/customer_lite?sslmode=disable
+      PORT: "3000"
+      TRACKER_PORT: "3001"
+    # On 127.0.0.1 only: API keys and bearer tokens never cross plain HTTP off
+    # the host, and Docker's published ports cannot slip past a host firewall.
+    # CLIENT_IP_HEADER is read only from the addresses TRUSTED_PROXIES lists;
+    # connections through these ports come from compose's network gateway
+    # (docs/self-hosting-docker.md, "Trusting the client's address").
+    ports:
+      - "127.0.0.1:${API_HOST_PORT:-3000}:3000"
+      - "127.0.0.1:${TRACKER_HOST_PORT:-3001}:3001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    # The services let work in flight finish for up to 25 seconds after
+    # SIGTERM (decision 17); Docker's own default would kill them after 10.
+    stop_grace_period: 30s
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    # Restarted when it exits, never for an unhealthy check: /healthz follows the
+    # database, so a restart would not help during an outage, and the tracker's
+    # links answer again once the database does.
+    restart: unless-stopped
+
+volumes:
+  postgres-data:

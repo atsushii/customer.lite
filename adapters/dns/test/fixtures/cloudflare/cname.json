@@ -1,0 +1,17 @@
+{
+  "Status": 0,
+  "TC": false,
+  "RD": true,
+  "RA": true,
+  "AD": false,
+  "CD": false,
+  "Question": [{ "name": "t1._domainkey.example.test", "type": 5 }],
+  "Answer": [
+    {
+      "name": "t1._domainkey.example.test",
+      "type": 5,
+      "TTL": 3600,
+      "data": "t1.dkim.provider.test."
+    }
+  ]
+}

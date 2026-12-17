@@ -1,0 +1,23 @@
+{
+  "Status": 0,
+  "TC": false,
+  "RD": true,
+  "RA": true,
+  "AD": false,
+  "CD": false,
+  "Question": [{ "name": "_customer-lite.example.test.", "type": 16 }],
+  "Answer": [
+    {
+      "name": "_customer-lite.example.test.",
+      "type": 16,
+      "TTL": 300,
+      "data": "customer-lite-domain-verification=tok_other"
+    },
+    {
+      "name": "_customer-lite.example.test.",
+      "type": 16,
+      "TTL": 300,
+      "data": "customer-lite-domain-verification=tok_mine"
+    }
+  ]
+}

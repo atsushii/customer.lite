@@ -1,0 +1,18 @@
+{
+  "IdentityType": "DOMAIN",
+  "VerifiedForSendingStatus": false,
+  "DkimAttributes": {
+    "SigningEnabled": true,
+    "Status": "PENDING",
+    "Tokens": [
+      "examplednsone0000000000000000000",
+      "examplednstwo0000000000000000000",
+      "exampldnsthree000000000000000000"
+    ],
+    "SigningAttributesOrigin": "AWS_SES",
+    "NextSigningKeyLength": "RSA_2048_BIT",
+    "CurrentSigningKeyLength": "RSA_2048_BIT",
+    "LastKeyGenerationTimestamp": 1795000000,
+    "SigningHostedZone": "dkim.amazonses.com"
+  }
+}

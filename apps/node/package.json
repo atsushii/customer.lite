@@ -1,0 +1,33 @@
+{
+  "name": "@customer-lite/app-node",
+  "version": "0.0.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "exports": {
+    ".": "./src/main.ts"
+  },
+  "scripts": {
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@customer-lite/adapter-node-http": "workspace:*",
+    "@customer-lite/adapter-postgres": "workspace:*",
+    "@customer-lite/adapter-smtp": "workspace:*",
+    "@customer-lite/adapter-sql": "workspace:*",
+    "@customer-lite/adapter-webcrypto": "workspace:*",
+    "@customer-lite/composition": "workspace:*",
+    "@customer-lite/core": "workspace:*",
+    "@hono/node-server": "2.1.11",
+    "kysely": "0.29.8"
+  },
+  "devDependencies": {
+    "@customer-lite/adapter-email-fake": "workspace:*",
+    "@customer-lite/testing-acceptance": "workspace:*",
+    "@types/node": "24.19.2",
+    "@types/pg": "8.23.1",
+    "pg": "8.23.1",
+    "vite": "8.3.6",
+    "vitest": "4.1.12"
+  }
+}

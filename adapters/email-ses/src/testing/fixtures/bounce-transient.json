@@ -1,0 +1,89 @@
+{
+  "version": "0",
+  "id": "a1b2c3d4-0000-4000-8000-000000000007",
+  "detail-type": "Email Bounced",
+  "source": "aws.ses",
+  "account": "123456789012",
+  "time": "2026-11-15T09:00:01Z",
+  "region": "us-east-1",
+  "resources": ["arn:aws:ses:us-east-1:123456789012:configuration-set/cl-marketing"],
+  "detail": {
+    "eventType": "Bounce",
+    "bounce": {
+      "feedbackId": "0102019a7c1a0000-11111111-2222-3333-4444-555555555555-000000",
+      "bounceType": "Transient",
+      "bounceSubType": "General",
+      "bouncedRecipients": [
+        {
+          "emailAddress": "recipient@example.test"
+        }
+      ],
+      "timestamp": "2026-11-15T09:00:01.549Z"
+    },
+    "mail": {
+      "timestamp": "2026-11-15T09:00:00.000Z",
+      "source": "team@example.test",
+      "sourceArn": "arn:aws:ses:us-east-1:123456789012:identity/example.test",
+      "sendingAccountId": "123456789012",
+      "tenant": {
+        "tenantName": "tenant-a",
+        "tenantId": "tn-0000000000000000000000000"
+      },
+      "messageId": "0102019a7c191be4-e9aedb9a-02f9-4d12-a87d-dd0099a07f8a-000000",
+      "destination": ["recipient@example.test"],
+      "headersTruncated": false,
+      "headers": [
+        {
+          "name": "From",
+          "value": "team@example.test"
+        },
+        {
+          "name": "To",
+          "value": "recipient@example.test"
+        },
+        {
+          "name": "Subject",
+          "value": "Welcome"
+        },
+        {
+          "name": "MIME-Version",
+          "value": "1.0"
+        },
+        {
+          "name": "Content-Type",
+          "value": "text/plain; charset=UTF-8"
+        },
+        {
+          "name": "Content-Transfer-Encoding",
+          "value": "7bit"
+        },
+        {
+          "name": "List-Unsubscribe",
+          "value": "<https://app.example.test/u/prj_fixture/msg_fixture/cl_unsub_fixture>"
+        },
+        {
+          "name": "List-Unsubscribe-Post",
+          "value": "List-Unsubscribe=One-Click"
+        }
+      ],
+      "commonHeaders": {
+        "from": ["team@example.test"],
+        "to": ["recipient@example.test"],
+        "messageId": "0102019a7c191be4-e9aedb9a-02f9-4d12-a87d-dd0099a07f8a-000000",
+        "subject": "Welcome"
+      },
+      "tags": {
+        "ses:source-tls-version": ["TLSv1.3"],
+        "ses:tenant": ["tenant-a"],
+        "ses:operation": ["SendEmail"],
+        "ses:configuration-set": ["cl-marketing"],
+        "project_id": ["prj_fixture"],
+        "ses:source-ip": ["192.0.2.10"],
+        "ses:from-domain": ["example.test"],
+        "attempt_id": ["att_fixture"],
+        "message_id": ["msg_fixture"],
+        "ses:caller-identity": ["cl-sender"]
+      }
+    }
+  }
+}

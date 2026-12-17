@@ -1,0 +1,36 @@
+name: Feature request
+description: Suggest a new feature or a change to an existing one.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Security issues:** do not open an issue. Report them privately as described in SECURITY.md.
+
+        **Never paste secrets, API keys, tokens, environment variable values, account details, or personal data of your customers** (such as email addresses). Replace them with placeholders, and redact logs and configuration. If you pasted a secret by mistake, rotate it: editing the issue does not remove it from the issue history.
+
+        External pull requests are not accepted yet.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What are you trying to do, and what gets in the way today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: How you would like it to work, from the API, MCP, or dashboard.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives and workarounds
+      description: Anything you have tried or considered instead.
+  - type: checkboxes
+    id: no-secrets
+    attributes:
+      label: Before you submit
+      options:
+        - label: This issue contains no secrets, API keys, environment variable values, account details, or personal data of my customers.
+          required: true

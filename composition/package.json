@@ -1,0 +1,25 @@
+{
+  "name": "@customer-lite/composition",
+  "version": "0.0.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./settings": "./src/settings.ts",
+    "./tracker": "./src/tracker.ts"
+  },
+  "dependencies": {
+    "@customer-lite/adapter-auth-better-auth": "workspace:*",
+    "@customer-lite/adapter-dns": "workspace:*",
+    "@customer-lite/adapter-email-fake": "workspace:*",
+    "@customer-lite/adapter-email-ses": "workspace:*",
+    "@customer-lite/adapter-webcrypto": "workspace:*",
+    "@customer-lite/core": "workspace:*",
+    "@customer-lite/surface-http": "workspace:*",
+    "@customer-lite/surface-mcp": "workspace:*"
+  },
+  "devDependencies": {
+    "vitest": "4.1.12"
+  }
+}

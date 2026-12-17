@@ -1,0 +1,53 @@
+# Secret scanning (ADR 0002): gitleaks' default rules. Each allowlist admits one
+# fake value, for one rule, in the files that use it; anything else fails.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Fake project API keys in tests"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''(^|/)(apps/dashboard/test/api-keys\.test\.tsx|core/test/auth\.test\.ts|core/test/grant-principal\.test\.ts|surfaces/http/test/session\.test\.ts)$''']
+regexes = ['''^cl_sk_0123456789abcdefghij(abcd)?$''']
+
+[[allowlists]]
+description = "The hash of the local development key cl_sk_local_development_only_0001"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''(^|/)apps/workers/dev/seed\.sql$''']
+regexes = ['''^5eb893626749b1c6e32d3106913645c59490cffd05e5b16845efb2e6206c9d8b$''']
+
+[[allowlists]]
+description = "Fake AWS access key ID in the provisioning runner's tests"
+targetRules = ["aws-access-token"]
+condition = "AND"
+paths = ['''(^|/)apps/workers/test/provisioning-runner\.test\.ts$''']
+regexes = ['''^AKIAPROVISIONINGTEST$''']
+
+[[allowlists]]
+description = "Fake Stripe key in error messages the credit tests check are not logged"
+targetRules = ["stripe-access-token"]
+condition = "AND"
+paths = ['''(^|/)core/test/(credit-checkouts|credits)\.test\.ts$''']
+regexes = ['''^sk_test_secretvalue$''']
+
+[[allowlists]]
+description = "Example idempotency key in the authentication guide"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''(^|/)docs/authentication\.md$''']
+regexes = ['''^6f1c2e0a-0d3b-4f7e-9a51-3c2b8f0e4d17$''']
+
+[[allowlists]]
+description = "Placeholder Stripe keys in the private cloud package's tests, which CI scans in the private repository"
+targetRules = ["stripe-access-token"]
+condition = "AND"
+paths = ['''(^|/)cloud/workers/test/[^/]+\.test\.ts$''']
+regexes = ['''^(sk|rk)_(test|live)_placeholder$''']
+
+[[allowlists]]
+description = "The local development key cl_sk_local_development_only_0001 in the contributing guide's curl example"
+targetRules = ["curl-auth-header"]
+condition = "AND"
+paths = ['''(^|/)CONTRIBUTING\.md$''']
+regexes = ['''^cl_sk_local_development_only_0001$''']

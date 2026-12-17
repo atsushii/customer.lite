@@ -1,0 +1,36 @@
+{
+  "name": "customer-lite",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "packageManager": "pnpm@10.34.9",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm depcruise && pnpm test",
+    "typecheck": "tsc -b && tsc -p tsconfig.tests.json && tsc -p adapters/cloudflare/test && tsc -p adapters/auth-better-auth/test && tsc -p apps/workers/test && tsc -p apps/dashboard/test && (test ! -d cloud/workers || tsc -p cloud/workers) && (test ! -d cloud/site || tsc -p cloud/site)",
+    "lint": "eslint . && node scripts/check-license-headers.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "depcruise": "depcruise --config .dependency-cruiser.cjs core composition adapters surfaces testing apps",
+    "test": "vitest run",
+    "test:postgres": "vitest run --config vitest.postgres.config.ts",
+    "test:smoke": "vitest run --config vitest.smoke.config.ts",
+    "test:contracts": "vitest run --project adapters-cloudflare --project adapters-node-sqlite --project adapters-email-fake --project adapters-email-ses --project adapters-dns --project adapters-webcrypto --project adapters-smtp",
+    "check:oss": "sh scripts/check-oss-build.sh",
+    "oss:export": "sh scripts/export-oss.sh",
+    "image:node": "sh scripts/build-node-image.sh",
+    "docs:generate": "vitest run --project surfaces-http --project surfaces-api-client --update"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "@types/node": "24.19.2",
+    "dependency-cruiser": "18.7.2",
+    "eslint": "9.39.5",
+    "prettier": "3.9.10",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.72.1",
+    "vitest": "4.1.12"
+  }
+}

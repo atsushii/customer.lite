@@ -1,0 +1,10 @@
+# Private paths (ADR 0002), never in the public repository: `git archive` leaves
+# them out, and every script and test that builds or checks the public tree
+# reads them from here. A directory takes two lines: `/dir` leaves the directory out of
+# `git archive`, and `/dir/**` marks its files for `git check-attr`.
+/AGENTS.cloud.md export-ignore
+/cloud export-ignore
+/cloud/** export-ignore
+/docs/cloud export-ignore
+/docs/cloud/** export-ignore
+/.github/workflows/deploy-managed.yml export-ignore

@@ -1,0 +1,1017 @@
+{
+  "input": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+        "description": "Your ID for the workflow, such as welcome: lowercase letters, digits, '_' and '-', up to 64 characters. A save with an existing ID saves that workflow: a changed definition makes a new version, the same definition makes none."
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f\\u2028\\u2029\\u202a-\\u202e\\u2066-\\u2069]*$",
+        "description": "A name for people, on one line."
+      },
+      "definition": {
+        "type": "object",
+        "properties": {
+          "trigger": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "event"
+                  },
+                  "event": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f\\u2028\\u2029\\u202a-\\u202e\\u2066-\\u2069]*$"
+                  }
+                },
+                "required": [
+                  "type",
+                  "event"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "once"
+                  },
+                  "at": {
+                    "type": "string"
+                  },
+                  "timezone": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "recipients": {
+                    "anyOf": [
+                      {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "inAudience": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 256
+                              }
+                            },
+                            "required": [
+                              "inAudience"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "customers": {
+                                "minItems": 1,
+                                "maxItems": 1000,
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 256
+                                }
+                              }
+                            },
+                            "required": [
+                              "customers"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "customerCount": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 1000
+                          }
+                        },
+                        "required": [
+                          "customerCount"
+                        ],
+                        "additionalProperties": false,
+                        "description": "Keep the explicit recipients pinned in this workflow version. Round-trip this value with expectedLatestVersion from the saved workflow."
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "type",
+                  "at",
+                  "timezone",
+                  "recipients"
+                ],
+                "additionalProperties": false
+              }
+            ],
+            "description": "A once trigger sends once at its local date and minute to the recipients selected from the project's customers. The server pins their selection when saved. An event trigger starts a run for a customer each time events.track records this event's name for them while a version is live, unless their earlier run of this workflow is still going; names are compared exactly."
+          },
+          "steps": {
+            "minItems": 1,
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                    },
+                    "type": {
+                      "type": "string",
+                      "const": "delay"
+                    },
+                    "seconds": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 31536000,
+                      "description": "How long to wait, in whole seconds: 3600 is an hour, 86400 a day."
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "type",
+                    "seconds"
+                  ],
+                  "description": "Waits, then goes on to the next step."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                    },
+                    "type": {
+                      "type": "string",
+                      "const": "condition"
+                    },
+                    "attribute": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "description": "The name of a customer attribute, as customers.upsert saved it."
+                    },
+                    "operator": {
+                      "type": "string",
+                      "enum": [
+                        "equals",
+                        "not_equals",
+                        "exists",
+                        "not_exists"
+                      ]
+                    },
+                    "value": {
+                      "description": "With equals and not_equals only; compared with the attribute's value exactly, type included: \"1\" does not equal 1.",
+                      "type": [
+                        "string",
+                        "number",
+                        "boolean"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "type",
+                    "attribute",
+                    "operator"
+                  ],
+                  "description": "Reads the customer's attribute when the step runs: if the condition holds, the run goes on; if not, the run ends (condition_not_met)."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                    },
+                    "type": {
+                      "type": "string",
+                      "const": "send_email"
+                    },
+                    "from": {
+                      "type": "string",
+                      "pattern": "^(?:[A-Za-z0-9_'+-]+\\.)*[A-Za-z0-9_'+-]*[A-Za-z0-9_+-]@[^\\s@]+$",
+                      "description": "A bare address, such as hello@yourdomain.example, at a verified sending domain of the workspace; no display name."
+                    },
+                    "subject": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 998,
+                      "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f\\u2028\\u2029\\u202a-\\u202e\\u2066-\\u2069]*$",
+                      "description": "One line. Variables are filled in as in `body`; a value's line breaks, control characters, and bidirectional formatting characters become spaces, and the subject as filled in is cut at 998 characters."
+                    },
+                    "body": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 100000,
+                      "description": "The plain-text part: HTML tags here reach the recipient as literal text, so put HTML in `html`. Output tags are filled in for the customer when the email is sent: {{ customer.KEY }} or {{ customer[\"KEY\"] }} is an attribute, the brackets for a key that is not a plain name (letters, digits, _ and -); {{ customer.email }} and {{ customer.id }} are the customer's own, so attributes of those names cannot be read; {{ event.KEY }} or {{ event[\"KEY\"] }} is a property of the event that started the run; and {{ \"text\" }} writes the quoted text, such as {{ \"{{\" }} for a literal {{. A variable may have | default: \"…\" for a value that is absent, null, false or empty; without one a missing value outputs nothing. A quoted string cannot hold a }. Any other tag with something in it, a {{ that is not closed by }}, Handlebars' {{{ }}}, or more than 200 tags, is a validation_error; an empty {{ }} and {% %} tags are sent as written. If the text or html as filled in is longer than 500,000 characters, the message is skipped (content_too_large)."
+                    },
+                    "html": {
+                      "description": "Optional HTML part beside the text body (multipart/alternative). Without this part the email is text only, and no opens or clicks are tracked: the open pixel and tracked links go in it only. Variables are filled in as in `body`, and everything a tag outputs is HTML-escaped. A tag goes in text between tags, or in a quoted href of <a>, src of <img>, alt, title, aria-label, width, or height attribute; anywhere else, comments, <title>, <style> and other attributes included, it is a validation_error. So is any tag in an html that holds <svg>, <math>, <noscript>, <select>, <template>, or another element around which mail clients read markup differently, and one in a URL whose own text is a javascript:, vbscript: or data: URL or does not show its scheme, such as one with &eacute; before its first / or ?. A variable that makes such a URL outputs nothing. In a URL a value's spaces become %20 and nothing else is percent-encoded. A tracked link holds its whole URL, so add data-cl-no-track to an <a> whose href holds a secret, such as a sign-in or password-reset link. An html that is blank as filled in is left out.",
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 100000
+                    },
+                    "tracking": {
+                      "description": "Optional: { opens: false } and/or { clicks: false } turns that tracking off for this step's messages. Only false is accepted; without it the step follows the workflow's and the project's tracking settings (workflows.setTracking, projects.setTracking).",
+                      "type": "object",
+                      "properties": {
+                        "opens": {
+                          "type": "boolean",
+                          "const": false
+                        },
+                        "clicks": {
+                          "type": "boolean",
+                          "const": false
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "type",
+                    "from",
+                    "subject",
+                    "body"
+                  ],
+                  "description": "Sends one email to the customer's address, after the checks made before every send, such as that the customer has an address, has not unsubscribed, and is not suppressed, and that the from domain is verified."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                    },
+                    "type": {
+                      "type": "string",
+                      "const": "exit"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "type"
+                  ],
+                  "description": "Ends the run."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                    },
+                    "type": {
+                      "type": "string",
+                      "const": "if_else"
+                    },
+                    "match": {
+                      "type": "string",
+                      "enum": [
+                        "all",
+                        "any"
+                      ],
+                      "description": "Whether all or any of the conditions must match."
+                    },
+                    "conditions": {
+                      "minItems": 1,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "source": {
+                            "type": "string",
+                            "const": "attribute"
+                          },
+                          "attribute": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128,
+                            "description": "The name of a customer attribute, as customers.upsert saved it."
+                          },
+                          "operator": {
+                            "type": "string",
+                            "enum": [
+                              "equals",
+                              "not_equals",
+                              "exists",
+                              "not_exists"
+                            ]
+                          },
+                          "value": {
+                            "description": "With equals and not_equals only; compared with the attribute's value exactly, type included: \"1\" does not equal 1.",
+                            "type": [
+                              "string",
+                              "number",
+                              "boolean"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "source",
+                          "attribute",
+                          "operator"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "type",
+                    "match",
+                    "conditions"
+                  ],
+                  "additionalProperties": false,
+                  "description": "Selects the graph's Yes or No branch based on the customer's current attributes."
+                }
+              ]
+            },
+            "description": "Each step's id is unique in the workflow. Without a graph, steps run in this order. With a graph, transitions determine the order."
+          },
+          "graph": {
+            "type": "object",
+            "properties": {
+              "version": {
+                "type": "number",
+                "const": 1
+              },
+              "entryStepId": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+              },
+              "transitions": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                },
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "next": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "next"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "yes": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "no": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "yes",
+                        "no"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              }
+            },
+            "required": [
+              "version",
+              "entryStepId",
+              "transitions"
+            ],
+            "additionalProperties": false,
+            "description": "Optional explicit graph. Continuing steps specify next; if_else specifies yes and no; exit has no transition. Null targets complete the run. The graph must be a tree rooted at entryStepId."
+          }
+        },
+        "required": [
+          "trigger",
+          "steps"
+        ]
+      },
+      "expectedLatestVersion": {
+        "description": "The latest version the caller based this save on (0 for a workflow it creates); omit it to save whatever the latest version is.",
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+      }
+    },
+    "required": [
+      "id",
+      "name",
+      "definition"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "draft",
+          "active",
+          "stopped"
+        ]
+      },
+      "latestVersion": {
+        "type": "integer",
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991,
+        "description": "The last version saved, whose definition this is."
+      },
+      "liveVersion": {
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The version new runs start on; null until the workflow is first activated."
+      },
+      "activationEpoch": {
+        "type": "integer",
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991
+      },
+      "reentryPolicy": {
+        "type": "string",
+        "enum": [
+          "no-while-active"
+        ]
+      },
+      "tracking": {
+        "type": "object",
+        "properties": {
+          "opens": {
+            "type": "boolean",
+            "description": "false: open tracking is off for this workflow; true: it follows the project, so it is on only if the project's is."
+          },
+          "clicks": {
+            "type": "boolean",
+            "description": "false: click tracking is off for this workflow; true: it follows the project, so it is on only if the project's is."
+          }
+        },
+        "required": [
+          "opens",
+          "clicks"
+        ],
+        "description": "The workflow's own open and click tracking, changed by an admin with workflows.setTracking and applied at once, without a new version. It can only turn tracking off: true follows the project's settings (projects.getTracking), and a send step's tracking or a customer's trackingOptOut attribute can still turn it off for a message."
+      },
+      "paused": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "at": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "When the workflow was paused."
+              },
+              "by": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "project_key"
+                      },
+                      "id": {
+                        "type": "string",
+                        "description": "The API key's ID."
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "id"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "user"
+                      },
+                      "id": {
+                        "type": "string",
+                        "description": "The signed-in user's ID."
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "id"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "grant"
+                      },
+                      "id": {
+                        "type": "string",
+                        "description": "The MCP connection's grant ID."
+                      },
+                      "userId": {
+                        "type": "string",
+                        "description": "The user whose connection it is."
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "id",
+                      "userId"
+                    ]
+                  }
+                ],
+                "description": "Who paused it."
+              }
+            },
+            "required": [
+              "at",
+              "by"
+            ]
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The pause of the workflow's sending, set by workflows.pause and cleared only by workflows.resume; null while not paused. While paused, its runs keep running and each message they reach waits as waiting:paused instead of being sent; a message still waiting 72 hours after it first waited is skipped as skipped:paused. sending.pause pauses every workflow's sending at once, whatever this says (sending.get)."
+      },
+      "definition": {
+        "type": "object",
+        "properties": {
+          "trigger": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "event"
+                  },
+                  "event": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "type",
+                  "event"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "once"
+                  },
+                  "at": {
+                    "type": "string"
+                  },
+                  "timezone": {
+                    "type": "string"
+                  },
+                  "recipients": {
+                    "anyOf": [
+                      {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "inAudience": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "inAudience"
+                            ]
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "customers": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "required": [
+                              "customers"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "customerCount": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "customerCount"
+                        ],
+                        "description": "Keep the explicit recipients pinned in this workflow version. Round-trip this value with expectedLatestVersion from the saved workflow."
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "type",
+                  "at",
+                  "timezone",
+                  "recipients"
+                ]
+              }
+            ],
+            "description": "A once trigger sends once at its local date and minute to the recipients selected from the project's customers. The server pins their selection when saved. An event trigger starts a run for a customer each time events.track records this event's name for them while a version is live, unless their earlier run of this workflow is still going; names are compared exactly."
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string",
+                      "const": "delay"
+                    },
+                    "seconds": {
+                      "type": "number",
+                      "description": "How long to wait, in whole seconds: 3600 is an hour, 86400 a day."
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "type",
+                    "seconds"
+                  ],
+                  "description": "Waits, then goes on to the next step."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string",
+                      "const": "condition"
+                    },
+                    "attribute": {
+                      "type": "string",
+                      "description": "The name of a customer attribute, as customers.upsert saved it."
+                    },
+                    "operator": {
+                      "type": "string",
+                      "enum": [
+                        "equals",
+                        "not_equals",
+                        "exists",
+                        "not_exists"
+                      ]
+                    },
+                    "value": {
+                      "description": "With equals and not_equals only; compared with the attribute's value exactly, type included: \"1\" does not equal 1.",
+                      "type": [
+                        "string",
+                        "number",
+                        "boolean"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "type",
+                    "attribute",
+                    "operator"
+                  ],
+                  "description": "Reads the customer's attribute when the step runs: if the condition holds, the run goes on; if not, the run ends (condition_not_met)."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string",
+                      "const": "send_email"
+                    },
+                    "from": {
+                      "type": "string",
+                      "description": "A bare address, such as hello@yourdomain.example, at a verified sending domain of the workspace; no display name."
+                    },
+                    "subject": {
+                      "type": "string",
+                      "description": "One line. Variables are filled in as in `body`; a value's line breaks, control characters, and bidirectional formatting characters become spaces, and the subject as filled in is cut at 998 characters."
+                    },
+                    "body": {
+                      "type": "string",
+                      "description": "The plain-text part: HTML tags here reach the recipient as literal text, so put HTML in `html`. Output tags are filled in for the customer when the email is sent: {{ customer.KEY }} or {{ customer[\"KEY\"] }} is an attribute, the brackets for a key that is not a plain name (letters, digits, _ and -); {{ customer.email }} and {{ customer.id }} are the customer's own, so attributes of those names cannot be read; {{ event.KEY }} or {{ event[\"KEY\"] }} is a property of the event that started the run; and {{ \"text\" }} writes the quoted text, such as {{ \"{{\" }} for a literal {{. A variable may have | default: \"…\" for a value that is absent, null, false or empty; without one a missing value outputs nothing. A quoted string cannot hold a }. Any other tag with something in it, a {{ that is not closed by }}, Handlebars' {{{ }}}, or more than 200 tags, is a validation_error; an empty {{ }} and {% %} tags are sent as written. If the text or html as filled in is longer than 500,000 characters, the message is skipped (content_too_large)."
+                    },
+                    "html": {
+                      "description": "Optional HTML part beside the text body (multipart/alternative). Without this part the email is text only, and no opens or clicks are tracked: the open pixel and tracked links go in it only. Variables are filled in as in `body`, and everything a tag outputs is HTML-escaped. A tag goes in text between tags, or in a quoted href of <a>, src of <img>, alt, title, aria-label, width, or height attribute; anywhere else, comments, <title>, <style> and other attributes included, it is a validation_error. So is any tag in an html that holds <svg>, <math>, <noscript>, <select>, <template>, or another element around which mail clients read markup differently, and one in a URL whose own text is a javascript:, vbscript: or data: URL or does not show its scheme, such as one with &eacute; before its first / or ?. A variable that makes such a URL outputs nothing. In a URL a value's spaces become %20 and nothing else is percent-encoded. A tracked link holds its whole URL, so add data-cl-no-track to an <a> whose href holds a secret, such as a sign-in or password-reset link. An html that is blank as filled in is left out.",
+                      "type": "string"
+                    },
+                    "tracking": {
+                      "description": "Optional: { opens: false } and/or { clicks: false } turns that tracking off for this step's messages. Only false is accepted; without it the step follows the workflow's and the project's tracking settings (workflows.setTracking, projects.setTracking).",
+                      "type": "object",
+                      "properties": {
+                        "opens": {
+                          "type": "boolean",
+                          "const": false
+                        },
+                        "clicks": {
+                          "type": "boolean",
+                          "const": false
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "type",
+                    "from",
+                    "subject",
+                    "body"
+                  ],
+                  "description": "Sends one email to the customer's address, after the checks made before every send, such as that the customer has an address, has not unsubscribed, and is not suppressed, and that the from domain is verified."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string",
+                      "const": "exit"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "type"
+                  ],
+                  "description": "Ends the run."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string",
+                      "const": "if_else"
+                    },
+                    "match": {
+                      "type": "string",
+                      "enum": [
+                        "all",
+                        "any"
+                      ],
+                      "description": "Whether all or any of the conditions must match."
+                    },
+                    "conditions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "source": {
+                            "type": "string",
+                            "const": "attribute"
+                          },
+                          "attribute": {
+                            "type": "string",
+                            "description": "The name of a customer attribute, as customers.upsert saved it."
+                          },
+                          "operator": {
+                            "type": "string",
+                            "enum": [
+                              "equals",
+                              "not_equals",
+                              "exists",
+                              "not_exists"
+                            ]
+                          },
+                          "value": {
+                            "description": "With equals and not_equals only; compared with the attribute's value exactly, type included: \"1\" does not equal 1.",
+                            "type": [
+                              "string",
+                              "number",
+                              "boolean"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "source",
+                          "attribute",
+                          "operator"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "type",
+                    "match",
+                    "conditions"
+                  ],
+                  "description": "Selects the graph's Yes or No branch based on the customer's current attributes."
+                }
+              ]
+            },
+            "description": "Each step's id is unique in the workflow. Without a graph, steps run in this order. With a graph, transitions determine the order."
+          },
+          "graph": {
+            "type": "object",
+            "properties": {
+              "version": {
+                "type": "number",
+                "const": 1
+              },
+              "entryStepId": {
+                "type": "string"
+              },
+              "transitions": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "next": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "next"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "yes": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "no": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "yes",
+                        "no"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            "required": [
+              "version",
+              "entryStepId",
+              "transitions"
+            ],
+            "description": "Optional explicit graph. Continuing steps specify next; if_else specifies yes and no; exit has no transition. Null targets complete the run. The graph must be a tree rooted at entryStepId."
+          }
+        },
+        "required": [
+          "trigger",
+          "steps"
+        ]
+      },
+      "createdAt": {
+        "type": "integer",
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991,
+        "description": "Milliseconds since the Unix epoch."
+      },
+      "updatedAt": {
+        "type": "integer",
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991,
+        "description": "Milliseconds since the Unix epoch."
+      },
+      "warnings": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "stepId": {
+              "type": "string"
+            },
+            "code": {
+              "type": "string",
+              "enum": [
+                "body_looks_like_html",
+                "tracking_needs_html",
+                "template_syntax_sent_as_written"
+              ]
+            }
+          },
+          "required": [
+            "stepId",
+            "code"
+          ]
+        },
+        "description": "Warnings on the saved definition's send steps, in step order. body_looks_like_html: the step has no html and its body has HTML tags, which the recipient sees as written; put the HTML in html and keep body as plain text. tracking_needs_html: the step has no html while it tracks opens or clicks, by the project's and the workflow's tracking settings as they are now and the step's own tracking, and nothing can be tracked without an html; add an html, or turn the step's tracking off for a deliberately plain-text email. template_syntax_sent_as_written: the step's subject, body, or html has a Liquid or Jinja tag such as {% if %}, which the recipient sees as written, since only output tags such as {{ customer.first_name }} are filled in; write the text every recipient should read. None refuses the save or the activation."
+      }
+    },
+    "required": [
+      "id",
+      "name",
+      "status",
+      "latestVersion",
+      "liveVersion",
+      "activationEpoch",
+      "reentryPolicy",
+      "tracking",
+      "paused",
+      "definition",
+      "createdAt",
+      "updatedAt",
+      "warnings"
+    ]
+  }
+}

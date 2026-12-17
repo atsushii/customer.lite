@@ -1,0 +1,12 @@
+// The adapter's test Worker. Placeholder values only.
+{
+  "name": "adapter-auth-better-auth-test",
+  "main": "./worker.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_als"],
+  "d1_databases": [
+    { "binding": "CONTROL_DB", "database_name": "control", "database_id": "test-control" },
+    // Never migrated: the schema test generates Better Auth's tables against it.
+    { "binding": "EMPTY_DB", "database_name": "empty", "database_id": "test-empty" },
+  ],
+}

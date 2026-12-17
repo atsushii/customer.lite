@@ -1,0 +1,66 @@
+// Same bindings as ../wrangler.jsonc, with the test entry point.
+{
+  "name": "customer-lite-api-test",
+  "main": "./worker.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_als", "global_fetch_strictly_public"],
+  "triggers": { "crons": ["17 3 * * *"] },
+  // A stand-in for the dashboard build (test/dashboard-assets), with the same settings.
+  "assets": {
+    "directory": "./dashboard-assets",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "not_found_handling": "none",
+  },
+  // The send budget, which only the cloud root binds: here for the tests that wire it. And the
+  // provisioning runners (ADR 0039), which run only where PROVIDER_PROVISIONING is not manual.
+  "durable_objects": {
+    "bindings": [
+      { "name": "PROJECTS", "class_name": "ProjectDO" },
+      { "name": "TEST_WORKSPACE_BUDGET", "class_name": "TestWorkspaceBudgetDO" },
+      { "name": "PROVISIONING_RUNNERS", "class_name": "TestProvisioningRunnerDO" },
+    ],
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["ProjectDO"] },
+    { "tag": "v2", "new_sqlite_classes": ["TestWorkspaceBudgetDO"] },
+    { "tag": "v3", "new_sqlite_classes": ["TestProvisioningRunnerDO"] },
+  ],
+  "queues": {
+    "producers": [
+      { "binding": "DELIVERIES", "queue": "deliveries" },
+      // The tracker's binding, for the tests that run the `tracker` Worker in this isolate.
+      { "binding": "TRACKING", "queue": "tracking" },
+      { "binding": "WEBHOOKS", "queue": "webhooks" },
+    ],
+    "consumers": [
+      { "queue": "deliveries", "max_batch_size": 10, "max_batch_timeout": 0 },
+      { "queue": "tracking", "max_batch_size": 50, "max_batch_timeout": 0 },
+      { "queue": "webhooks", "max_batch_size": 5, "max_batch_timeout": 0 },
+    ],
+  },
+  "d1_databases": [
+    { "binding": "CONTROL_DB", "database_name": "control", "database_id": "test-control" },
+    // A control database of its own for the first-boot test, which needs one with no users.
+    {
+      "binding": "BOOTSTRAP_CONTROL_DB",
+      "database_name": "bootstrap-control",
+      "database_id": "test-bootstrap-control",
+    },
+  ],
+  "vars": {
+    "FAKE_EMAIL_DUPLICATE_WEBHOOKS": "true",
+    "FAKE_EMAIL_WEBHOOK_SECRET": "test-webhook-secret",
+    "OPERATOR_TOKEN": "cl_op_test_operator_token_0123456789abcdef",
+    "APP_ORIGIN": "https://api.test",
+    "SEND_APPROVAL_DELIVERY": "response",
+    // A placeholder, not a real secret; tests set ALLOWED_EMAILS where they sign in.
+    "BETTER_AUTH_SECRET": "test-better-auth-secret-0123456789abcdef",
+    // Placeholder Regions (ADR 0037), not an operator's.
+    "SES_REGION": "eu-west-1",
+    "SES_REGIONS": "eu-west-1,ap-southeast-2",
+    // An obviously fake key of stored secrets (ADR 0021), not a real one: 32 bytes of 0x07.
+    "SECRET_KEK_ID": "test",
+    "SECRET_KEK_test": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=",
+  },
+}

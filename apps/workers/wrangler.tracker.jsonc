@@ -1,0 +1,20 @@
+// The `tracker` Worker for local development
+// (`pnpm --filter @customer-lite/app-workers exec wrangler dev --config wrangler.tracker.jsonc`),
+// deployed apart from the `api` Worker on a host of its own (ADR 0020, ADR 0055).
+// Deployment configuration (account, route or custom domain) is not in this file.
+// It binds the `tracking` queue the `api` Worker consumes (ADR 0046). Put
+// TRACKING_SIGNING_KEYS, the same list the `api` Worker's .dev.vars has, in
+// .dev.vars, never in this file.
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "customer-lite-tracker",
+  "main": "src/tracker.ts",
+  "compatibility_date": "2026-11-01",
+  "queues": { "producers": [{ "binding": "TRACKING", "queue": "tracking" }] },
+  "vars": {
+    // Comma-separated project IDs whose sent links answer 404 (ADR 0055); empty blocks none.
+    "TRACKER_BLOCKED_PROJECTS": "",
+    // Seconds in which one location drops a repeat of a click (ADR 0046).
+    "TRACKER_DEDUPE_WINDOW": "10",
+  },
+}

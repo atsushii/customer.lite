@@ -1,0 +1,126 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/*
+ * Design tokens (DESIGN.md). Every colour, size, and radius the components use is
+ * one of these. Each colour is `light-dark(light, dark)`: the root's `color-scheme` decides,
+ * the system's unless a theme was chosen in this browser.
+ *
+ * The brand values duplicate cloud/site/src/styles/brand.css, because public code may not
+ * import cloud/ (ADR 0002). Change them together, and public/favicon.svg with the site's:
+ * where cloud/ exists, the site's tests compare both. Cobalt is the accent on light backgrounds
+ * and periwinkle on dark ones. The other colours are the dashboard's own.
+ *
+ * test/tokens.test.ts measures the contrast of every pairing the components use: add a
+ * pairing there when a component puts a text colour on another surface.
+ */
+@import "@fontsource/ibm-plex-sans/latin-400.css";
+@import "@fontsource/ibm-plex-sans/latin-500.css";
+@import "@fontsource/ibm-plex-sans/latin-600.css";
+@import "@fontsource/ibm-plex-mono/latin-400.css";
+@import "@fontsource/ibm-plex-mono/latin-500.css";
+
+:root {
+  /* The system's scheme, unless a theme was chosen in this browser (the rules below). */
+  color-scheme: light dark;
+
+  --brand-cobalt: #2b3fd1;
+  --brand-cobalt-deep: #18237a;
+  --brand-cobalt-tint: #e4e7fc;
+  --brand-periwinkle: #9aabff;
+  --brand-periwinkle-pale: #d4dbff;
+  --brand-cobalt-night: #1c2350;
+  /* The lockup (DESIGN.md, "Logo"): the mark is 1.25em, about 1.8 times the capital
+     height of IBM Plex Sans, and sits 0.28em from the name. */
+  --brand-mark-size: 1.25em;
+  --brand-lockup-gap: 0.28em;
+  --brand-name-weight: 600;
+  --brand-name-tracking: -0.012em;
+
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* From a column header (`xs`) and a hint (`sm`), through the body and tables (`md`) and a
+     section heading (`lg`), to the page title (`xl`). */
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-md: 0.875rem;
+  --text-lg: 1rem;
+  --text-xl: 1.625rem;
+  --leading: 1.5;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+
+  --sidebar-width: 15rem;
+  --content-max: 68rem;
+  --row-height: 2.25rem;
+
+  /* The content is on `--surface`. What surrounds it, the navigation and the page behind
+     sign-in, is on `--surface-quiet`, where an item under the pointer takes
+     `--surface-quiet-hover`. `--surface-muted` tints a box inside the content, such as a
+     note, inline code or author text: on `--surface` only, since on the quiet surface it does
+     not show in the light scheme. */
+  --surface: light-dark(#ffffff, #0e1019);
+  --surface-quiet: light-dark(#f4f5f8, #090b12);
+  --surface-quiet-hover: light-dark(#e2e5ed, #252a3d);
+  --surface-muted: light-dark(#f4f5f8, #181b2b);
+  /* The ground an email's HTML is shown on in a send step's preview: white in both themes, as
+     a mail app shows an email written for white (ADR 0072). */
+  --email-canvas: #ffffff;
+  /* A hairline, and a stronger rule where a line must carry more. */
+  --border: light-dark(#e2e5ed, #252a3d);
+  --border-strong: light-dark(#b9bfce, #3a4060);
+  /* The boundary of a form control or a quiet button: at least 3:1 (WCAG 1.4.11). */
+  --border-control: light-dark(#868da3, #6c7497);
+  --text: light-dark(#10131f, #e7e9f2);
+  --text-muted: light-dark(#4a5165, #a3a9bf);
+  --accent: light-dark(var(--brand-cobalt), var(--brand-periwinkle));
+  --accent-strong: light-dark(var(--brand-cobalt-deep), var(--brand-periwinkle-pale));
+  --accent-text: light-dark(#ffffff, #0a0c15);
+  --accent-soft: light-dark(var(--brand-cobalt-tint), var(--brand-cobalt-night));
+  --focus: var(--accent);
+  --selection: light-dark(#cdd3fa, #2c3678);
+
+  /* Green is for "live" and "delivered" only. */
+  --success: light-dark(#145a36, #7fd7a5);
+  --success-soft: light-dark(#eff8f3, #0e2215);
+  --danger: light-dark(#a01a10, #ff8f84);
+  --danger-soft: light-dark(#fff3f1, #301512);
+  /* Amber is for what waits on a person, such as "awaiting approval", and nothing else:
+     the words, the tint behind them, and the diamond mark beside them. */
+  --waiting: light-dark(#6b3900, #ffcf7a);
+  --waiting-soft: light-dark(#fff5e0, #271d0a);
+  --waiting-mark: light-dark(#c27400, #f0a72e);
+
+  /* The chart's fills (DESIGN.md, "Figures and the chart"), never text: delivered with no
+     problem, no delivery result, and bounced, complained or rejected; and, in the opens and
+     clicks series, engaged by a person, beside --chart-no-result for the rest. Each reaches 3:1
+     on the content surface. The engaged fill is none of green, red, amber or the accent. */
+  --chart-delivered: light-dark(#2f8f5b, #45a873);
+  --chart-no-result: light-dark(#868da3, #6c7497);
+  --chart-problem: light-dark(#c8372b, #e06a5e);
+  --chart-engaged: light-dark(#a3367f, #d77cbc);
+}
+
+/* A theme chosen in this browser (src/ui/theme.ts). */
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* The page title is smaller where the sidebar has become a top bar. */
+@media (max-width: 48rem) {
+  :root {
+    --text-xl: 1.4375rem;
+  }
+}

@@ -1,0 +1,143 @@
+name: CI
+
+# When CI runs is described in the create-pull-request skill (.agents/skills/create-pull-request/SKILL.md).
+# Accepted trade-offs: `oss-build` first runs after merge, on main. With no branch
+# protection, a draft or a cancelled run can still be merged; the review process guards
+# that. If `check` becomes a required check, pull requests the path filter skips stay
+# "Pending", so whoever adds branch protection must handle them.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft, labeled]
+    # `paths` with `!` patterns, not `paths-ignore`: GitHub documents `!` and its order
+    # rules only for `paths`. Only these guides are skipped. Tests read every file in
+    # docs/ and check that the READMEs docs/ links to exist, so other Markdown counts.
+    paths:
+      - "**"
+      - "!README.md"
+      - "!CONTRIBUTING.md"
+      - "!AGENTS.md"
+      - "!AGENTS.cloud.md"
+      - "!CLAUDE.md"
+      - "!cloud/AGENTS.md"
+      - "!.github/pull_request_template.md"
+  push:
+    branches: [main, release]
+  workflow_dispatch:
+  # Lets another workflow run these checks before it acts on their result.
+  workflow_call:
+
+permissions:
+  contents: read
+
+# The pull request's group holds the runs `check.if` lets through, plus
+# `converted_to_draft`, which runs nothing but cancels the run in progress. Every other
+# event gets its own group, so it never cancels a real run. Keep the condition below
+# equal to `check.if` with `converted_to_draft` added.
+concurrency:
+  group: >-
+    ${{
+      (github.event_name == 'pull_request' &&
+        (github.event.action == 'converted_to_draft' ||
+          (github.event.action == 'labeled' && github.event.label.name == 'ci' &&
+            github.event.pull_request.draft) ||
+          (github.event.action != 'labeled' &&
+            (!github.event.pull_request.draft ||
+              contains(github.event.pull_request.labels.*.name, 'ci')))))
+      && format('ci-pr-{0}', github.event.pull_request.number)
+      || format('ci-run-{0}', github.run_id)
+    }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    if: >-
+      (github.event_name != 'push' || github.ref != 'refs/heads/release') &&
+      (github.event_name != 'pull_request' ||
+        (github.event.action != 'converted_to_draft' &&
+          ((github.event.action == 'labeled' && github.event.label.name == 'ci' &&
+            github.event.pull_request.draft) ||
+          (github.event.action != 'labeled' &&
+            (!github.event.pull_request.draft ||
+              contains(github.event.pull_request.labels.*.name, 'ci'))))))
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      # Secrets in the checked-out files (ADR 0002), before anything else is written.
+      - run: sh scripts/scan-secrets.sh .
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+
+  # The real-Postgres test tier, the image, and its smoke scenario (ADR 0079, decision 26):
+  # required on every pull request that runs `check`, so its `if` is kept equal to `check.if`.
+  node:
+    if: >-
+      (github.event_name != 'push' || github.ref != 'refs/heads/release') &&
+      (github.event_name != 'pull_request' ||
+        (github.event.action != 'converted_to_draft' &&
+          ((github.event.action == 'labeled' && github.event.label.name == 'ci' &&
+            github.event.pull_request.draft) ||
+          (github.event.action != 'labeled' &&
+            (!github.event.pull_request.draft ||
+              contains(github.event.pull_request.labels.*.name, 'ci'))))))
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          # A throwaway server that lives for this job alone and holds no data: it trusts
+          # connections instead of carrying a password in this file.
+          POSTGRES_HOST_AUTH_METHOD: trust
+          # The C collation that apps/node requires (ADR 0079, decision 6).
+          POSTGRES_INITDB_ARGS: --locale=C --encoding=UTF8
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test:postgres
+        env:
+          TEST_DATABASE_URL: postgres://postgres@localhost:5432/postgres
+      # The image's production dependencies have no known high or critical advisory (decision 24).
+      - run: pnpm audit --prod --audit-level=high
+      # The image, built from the public tree on the runner and never pushed; then `all` in
+      # docker-compose.yml on a new volume and the smoke scenario against it (decision 26).
+      - run: sh scripts/build-node-image.sh customer-lite:ci
+      - run: sh scripts/smoke-node-image.sh customer-lite:ci
+
+  oss-build:
+    if: github.event_name != 'pull_request' && (github.event_name != 'push' || github.ref != 'refs/heads/release')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check:oss

@@ -1,0 +1,26 @@
+{
+  "files": [],
+  "references": [
+    { "path": "core" },
+    { "path": "composition" },
+    { "path": "adapters/sql" },
+    { "path": "adapters/webcrypto" },
+    { "path": "adapters/email-fake" },
+    { "path": "adapters/email-ses" },
+    { "path": "adapters/dns" },
+    { "path": "adapters/cloudflare" },
+    { "path": "adapters/node-sqlite" },
+    { "path": "adapters/node-http" },
+    { "path": "adapters/postgres" },
+    { "path": "adapters/auth-better-auth" },
+    { "path": "adapters/smtp" },
+    { "path": "surfaces/http" },
+    { "path": "surfaces/mcp" },
+    { "path": "surfaces/api-client" },
+    { "path": "testing/contracts" },
+    { "path": "testing/acceptance" },
+    { "path": "apps/workers" },
+    { "path": "apps/node" },
+    { "path": "apps/dashboard" }
+  ]
+}

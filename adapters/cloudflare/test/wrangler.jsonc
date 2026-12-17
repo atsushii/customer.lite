@@ -1,0 +1,55 @@
+{
+  "name": "adapter-cloudflare-contract",
+  "main": "./worker.ts",
+  "compatibility_date": "2026-11-01",
+  "durable_objects": {
+    "bindings": [
+      { "name": "PROJECTS", "class_name": "ContractProjectDO" },
+      { "name": "SQL_STORES", "class_name": "SqlStoreDO" },
+      { "name": "WORKSPACE_BUDGETS", "class_name": "ContractWorkspaceBudgetDO" },
+    ],
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["ContractProjectDO", "SqlStoreDO"] },
+    { "tag": "v2", "new_sqlite_classes": ["ContractWorkspaceBudgetDO"] },
+  ],
+  // Simulated locally: it records mail and sends nothing.
+  "send_email": [
+    { "name": "SYSTEM_MAIL", "allowed_destination_addresses": ["approver@example.test"] },
+  ],
+  "vars": { "SYSTEM_MAIL_FROM": "system@example.test" },
+  "d1_databases": [
+    { "binding": "CONTROL_DB", "database_name": "control", "database_id": "contract-control" },
+    // Migrated step by step by the migration tests, which seed it between migrations.
+    {
+      "binding": "MIGRATION_DB",
+      "database_name": "migration",
+      "database_id": "contract-migration",
+    },
+    {
+      "binding": "SENDING_DOMAINS_MIGRATION_DB",
+      "database_name": "sending-domains-migration",
+      "database_id": "contract-sending-domains-migration",
+    },
+    {
+      "binding": "CREDITS_MIGRATION_DB",
+      "database_name": "credits-migration",
+      "database_id": "contract-credits-migration",
+    },
+    {
+      "binding": "CREDITS_UNLINKED_GRANT_MIGRATION_DB",
+      "database_name": "credits-unlinked-grant-migration",
+      "database_id": "contract-credits-unlinked-grant-migration",
+    },
+    {
+      "binding": "CREDITS_UNLINKED_CHECKOUT_MIGRATION_DB",
+      "database_name": "credits-unlinked-checkout-migration",
+      "database_id": "contract-credits-unlinked-checkout-migration",
+    },
+    {
+      "binding": "WAITING_REASON_MIGRATION_DB",
+      "database_name": "waiting-reason-migration",
+      "database_id": "contract-waiting-reason-migration",
+    },
+  ],
+}

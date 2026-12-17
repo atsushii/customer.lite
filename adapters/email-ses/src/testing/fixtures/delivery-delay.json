@@ -1,0 +1,71 @@
+{
+  "version": "0",
+  "id": "a1b2c3d4-0000-4000-8000-000000000003",
+  "detail-type": "Email Delivery Delayed",
+  "source": "aws.ses",
+  "account": "123456789012",
+  "time": "2026-11-15T09:00:01Z",
+  "region": "eu-west-1",
+  "resources": ["arn:aws:ses:eu-west-1:123456789012:configuration-set/cl-marketing"],
+  "detail": {
+    "eventType": "DeliveryDelay",
+    "mail": {
+      "timestamp": "2026-11-15T09:00:00.000Z",
+      "source": "team@example.test",
+      "sourceArn": "arn:aws:ses:eu-west-1:123456789012:identity/example.test",
+      "sendingAccountId": "123456789012",
+      "messageId": "0102019a7c191be4-e9aedb9a-02f9-4d12-a87d-dd0099a07f8a-000000",
+      "destination": ["recipient@example.test"],
+      "headersTruncated": false,
+      "headers": [
+        {
+          "name": "From",
+          "value": "team@example.test"
+        },
+        {
+          "name": "To",
+          "value": "recipient@example.test"
+        },
+        {
+          "name": "Subject",
+          "value": "Welcome"
+        },
+        {
+          "name": "MIME-Version",
+          "value": "1.0"
+        },
+        {
+          "name": "Content-Type",
+          "value": "text/plain; charset=UTF-8"
+        }
+      ],
+      "commonHeaders": {
+        "from": ["team@example.test"],
+        "to": ["recipient@example.test"],
+        "messageId": "0102019a7c191be4-e9aedb9a-02f9-4d12-a87d-dd0099a07f8a-000000",
+        "subject": "Welcome"
+      },
+      "tags": {
+        "ses:configuration-set": ["cl-marketing"],
+        "ses:source-ip": ["192.0.2.10"],
+        "ses:from-domain": ["example.test"],
+        "ses:caller-identity": ["cl-sender"],
+        "project_id": ["prj_fixture"],
+        "message_id": ["msg_fixture"],
+        "attempt_id": ["att_fixture"]
+      }
+    },
+    "deliveryDelay": {
+      "timestamp": "2026-11-15T09:10:00.000Z",
+      "delayType": "TransientCommunicationFailure",
+      "expirationTime": "2026-11-16T09:00:00.000Z",
+      "delayedRecipients": [
+        {
+          "emailAddress": "recipient@example.test",
+          "status": "4.4.1",
+          "diagnosticCode": "smtp; 421 4.4.0 Unable to connect to the remote host"
+        }
+      ]
+    }
+  }
+}

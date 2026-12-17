@@ -1,0 +1,25 @@
+{
+  "name": "@customer-lite/adapter-postgres",
+  "version": "0.0.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@customer-lite/adapter-sql": "workspace:*",
+    "@customer-lite/core": "workspace:*",
+    "kysely": "0.29.8",
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "@customer-lite/adapter-node-sqlite": "workspace:*",
+    "@customer-lite/adapter-webcrypto": "workspace:*",
+    "@customer-lite/testing-contracts": "workspace:*",
+    "@electric-sql/pglite": "0.6.1",
+    "@types/node": "24.19.2",
+    "@types/pg": "8.23.1",
+    "vitest": "4.1.12"
+  }
+}

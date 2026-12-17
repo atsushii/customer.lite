@@ -1,0 +1,15 @@
+{
+  "TenantName": "contract-wsp_1",
+  "TenantId": "tn-0000000000000000000000000",
+  "TenantArn": "arn:aws:ses:eu-west-1:123456789012:tenant/contract-wsp_1/tn-0000000000000000000000000",
+  "CreatedTimestamp": 1795000000,
+  "Tags": [
+    { "Key": "customer-lite:environment", "Value": "contract" },
+    { "Key": "customer-lite:workspace", "Value": "wsp_1" }
+  ],
+  "SendingStatus": "ENABLED",
+  "SuppressionAttributes": {
+    "SuppressedReasons": ["BOUNCE", "COMPLAINT"],
+    "SuppressionScope": "TENANT"
+  }
+}

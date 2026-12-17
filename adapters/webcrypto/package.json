@@ -1,0 +1,16 @@
+{
+  "name": "@customer-lite/adapter-webcrypto",
+  "version": "0.0.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@customer-lite/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@customer-lite/testing-contracts": "workspace:*"
+  }
+}

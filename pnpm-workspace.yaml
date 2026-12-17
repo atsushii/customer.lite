@@ -1,0 +1,16 @@
+packages:
+  - core
+  - composition
+  - adapters/*
+  - surfaces/*
+  - testing/*
+  - apps/*
+
+onlyBuiltDependencies:
+  - esbuild
+  - workerd
+
+peerDependencyRules:
+  allowedVersions:
+    # openapi-typescript 7 declares typescript ^5; its generator runs on 6 (surfaces/api-client tests).
+    openapi-typescript>typescript: "6"

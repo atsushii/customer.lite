@@ -1,0 +1,227 @@
+{
+  "page": {
+    "mcp": {
+      "url": "https://mcp.example.test/mcp",
+      "oauth": true
+    },
+    "help": {
+      "docs": "https://example.test/docs/",
+      "changelog": "https://example.test/changelog/",
+      "status": "https://status.example.test/",
+      "contact": "mailto:help@example.test",
+      "source": "https://example.test/source/"
+    },
+    "terms": {
+      "version": "2026-11-20",
+      "termsUrl": "https://example.test/terms/",
+      "privacyUrl": "https://example.test/privacy/"
+    },
+    "turnstileSiteKey": "placeholder-site-key",
+    "googleSignIn": true,
+    "billing": true
+  },
+  "served": {
+    "navigation": {
+      "assetsReachedWith": [
+        {
+          "if-none-match": null,
+          "if-modified-since": null
+        }
+      ],
+      "status": 200,
+      "headers": {
+        "cache-control": "public, max-age=0, must-revalidate",
+        "content-security-policy": "default-src 'none'; script-src 'self' https://challenges.cloudflare.com; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; frame-src 'self' https://challenges.cloudflare.com; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+        "content-type": "text/html; charset=utf-8",
+        "cross-origin-opener-policy": "same-origin",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=31536000",
+        "x-content-type-options": "nosniff"
+      },
+      "body": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <title>Customer.lite</title>\n    <script type=\"module\" crossorigin src=\"/assets/index-stand-in.js\"></script>\n    <link rel=\"stylesheet\" crossorigin href=\"/assets/index-stand-in.css\">\n  <meta name=\"customer-lite-mcp-url\" content=\"https://mcp.example.test/mcp\"><meta name=\"customer-lite-mcp-oauth\" content=\"true\"><meta name=\"customer-lite-docs-url\" content=\"https://example.test/docs/\"><meta name=\"customer-lite-changelog-url\" content=\"https://example.test/changelog/\"><meta name=\"customer-lite-status-url\" content=\"https://status.example.test/\"><meta name=\"customer-lite-contact-url\" content=\"mailto:help@example.test\"><meta name=\"customer-lite-source-url\" content=\"https://example.test/source/\"><meta name=\"customer-lite-terms-version\" content=\"2026-11-20\"><meta name=\"customer-lite-terms-url\" content=\"https://example.test/terms/\"><meta name=\"customer-lite-privacy-url\" content=\"https://example.test/privacy/\"><meta name=\"customer-lite-turnstile-site-key\" content=\"placeholder-site-key\"><meta name=\"customer-lite-google-sign-in\" content=\"true\"><meta name=\"customer-lite-billing\" content=\"true\"></head>\n  <body>\n    <div id=\"root\"></div>\n  </body>\n</html>\n"
+    },
+    "navigation-holding-validators": {
+      "assetsReachedWith": [
+        {
+          "if-none-match": null,
+          "if-modified-since": null
+        }
+      ],
+      "status": 200,
+      "headers": {
+        "cache-control": "public, max-age=0, must-revalidate",
+        "content-security-policy": "default-src 'none'; script-src 'self' https://challenges.cloudflare.com; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; frame-src 'self' https://challenges.cloudflare.com; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+        "content-type": "text/html; charset=utf-8",
+        "cross-origin-opener-policy": "same-origin",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=31536000",
+        "x-content-type-options": "nosniff"
+      },
+      "body": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <title>Customer.lite</title>\n    <script type=\"module\" crossorigin src=\"/assets/index-stand-in.js\"></script>\n    <link rel=\"stylesheet\" crossorigin href=\"/assets/index-stand-in.css\">\n  <meta name=\"customer-lite-mcp-url\" content=\"https://mcp.example.test/mcp\"><meta name=\"customer-lite-mcp-oauth\" content=\"true\"><meta name=\"customer-lite-docs-url\" content=\"https://example.test/docs/\"><meta name=\"customer-lite-changelog-url\" content=\"https://example.test/changelog/\"><meta name=\"customer-lite-status-url\" content=\"https://status.example.test/\"><meta name=\"customer-lite-contact-url\" content=\"mailto:help@example.test\"><meta name=\"customer-lite-source-url\" content=\"https://example.test/source/\"><meta name=\"customer-lite-terms-version\" content=\"2026-11-20\"><meta name=\"customer-lite-terms-url\" content=\"https://example.test/terms/\"><meta name=\"customer-lite-privacy-url\" content=\"https://example.test/privacy/\"><meta name=\"customer-lite-turnstile-site-key\" content=\"placeholder-site-key\"><meta name=\"customer-lite-google-sign-in\" content=\"true\"><meta name=\"customer-lite-billing\" content=\"true\"></head>\n  <body>\n    <div id=\"root\"></div>\n  </body>\n</html>\n"
+    },
+    "head-navigation": {
+      "assetsReachedWith": [
+        {
+          "if-none-match": null,
+          "if-modified-since": null
+        }
+      ],
+      "status": 200,
+      "headers": {
+        "cache-control": "public, max-age=0, must-revalidate",
+        "content-security-policy": "default-src 'none'; script-src 'self' https://challenges.cloudflare.com; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; frame-src 'self' https://challenges.cloudflare.com; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+        "content-type": "text/html; charset=utf-8",
+        "cross-origin-opener-policy": "same-origin",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=31536000",
+        "x-content-type-options": "nosniff"
+      },
+      "body": ""
+    },
+    "non-navigation-holding-validators": {
+      "assetsReachedWith": [
+        {
+          "if-none-match": "\"index\"",
+          "if-modified-since": "Tue, 01 Dec 2026 00:00:00 GMT"
+        }
+      ],
+      "status": 304,
+      "headers": {
+        "content-security-policy": "default-src 'none'; script-src 'self' https://challenges.cloudflare.com; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; frame-src 'self' https://challenges.cloudflare.com; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+        "cross-origin-opener-policy": "same-origin",
+        "etag": "\"index\"",
+        "last-modified": "Tue, 01 Dec 2026 00:00:00 GMT",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=31536000",
+        "x-content-type-options": "nosniff"
+      },
+      "body": ""
+    },
+    "non-navigation": {
+      "assetsReachedWith": [
+        {
+          "if-none-match": null,
+          "if-modified-since": null
+        }
+      ],
+      "status": 200,
+      "headers": {
+        "cache-control": "public, max-age=0, must-revalidate",
+        "content-security-policy": "default-src 'none'; script-src 'self' https://challenges.cloudflare.com; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; frame-src 'self' https://challenges.cloudflare.com; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+        "content-type": "text/html; charset=utf-8",
+        "cross-origin-opener-policy": "same-origin",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=31536000",
+        "x-content-type-options": "nosniff"
+      },
+      "body": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <title>Customer.lite</title>\n    <script type=\"module\" crossorigin src=\"/assets/index-stand-in.js\"></script>\n    <link rel=\"stylesheet\" crossorigin href=\"/assets/index-stand-in.css\">\n  <meta name=\"customer-lite-mcp-url\" content=\"https://mcp.example.test/mcp\"><meta name=\"customer-lite-mcp-oauth\" content=\"true\"><meta name=\"customer-lite-docs-url\" content=\"https://example.test/docs/\"><meta name=\"customer-lite-changelog-url\" content=\"https://example.test/changelog/\"><meta name=\"customer-lite-status-url\" content=\"https://status.example.test/\"><meta name=\"customer-lite-contact-url\" content=\"mailto:help@example.test\"><meta name=\"customer-lite-source-url\" content=\"https://example.test/source/\"><meta name=\"customer-lite-terms-version\" content=\"2026-11-20\"><meta name=\"customer-lite-terms-url\" content=\"https://example.test/terms/\"><meta name=\"customer-lite-privacy-url\" content=\"https://example.test/privacy/\"><meta name=\"customer-lite-turnstile-site-key\" content=\"placeholder-site-key\"><meta name=\"customer-lite-google-sign-in\" content=\"true\"><meta name=\"customer-lite-billing\" content=\"true\"></head>\n  <body>\n    <div id=\"root\"></div>\n  </body>\n</html>\n"
+    },
+    "stylesheet": {
+      "assetsReachedWith": [
+        {
+          "if-none-match": null,
+          "if-modified-since": null
+        }
+      ],
+      "status": 200,
+      "headers": {
+        "cache-control": "public, max-age=0, must-revalidate",
+        "content-security-policy": "default-src 'none'; script-src 'self' https://challenges.cloudflare.com; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; frame-src 'self' https://challenges.cloudflare.com; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+        "content-type": "text/css",
+        "cross-origin-opener-policy": "same-origin",
+        "etag": "\"css\"",
+        "last-modified": "Tue, 01 Dec 2026 00:00:00 GMT",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=31536000",
+        "x-content-type-options": "nosniff"
+      },
+      "body": "body { margin: 0 }\n"
+    },
+    "stylesheet-holding-validator": {
+      "assetsReachedWith": [
+        {
+          "if-none-match": "\"css\"",
+          "if-modified-since": null
+        }
+      ],
+      "status": 304,
+      "headers": {
+        "content-security-policy": "default-src 'none'; script-src 'self' https://challenges.cloudflare.com; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; frame-src 'self' https://challenges.cloudflare.com; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+        "cross-origin-opener-policy": "same-origin",
+        "etag": "\"css\"",
+        "last-modified": "Tue, 01 Dec 2026 00:00:00 GMT",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=31536000",
+        "x-content-type-options": "nosniff"
+      },
+      "body": ""
+    },
+    "unknown-path": {
+      "assetsReachedWith": [
+        {
+          "if-none-match": null,
+          "if-modified-since": null
+        },
+        {
+          "if-none-match": null,
+          "if-modified-since": null
+        }
+      ],
+      "status": 404,
+      "headers": {
+        "cache-control": "public, max-age=0, must-revalidate",
+        "content-security-policy": "default-src 'none'; script-src 'self' https://challenges.cloudflare.com; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; frame-src 'self' https://challenges.cloudflare.com; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+        "content-type": "text/html; charset=utf-8",
+        "cross-origin-opener-policy": "same-origin",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=31536000",
+        "x-content-type-options": "nosniff"
+      },
+      "body": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <title>Customer.lite</title>\n    <script type=\"module\" crossorigin src=\"/assets/index-stand-in.js\"></script>\n    <link rel=\"stylesheet\" crossorigin href=\"/assets/index-stand-in.css\">\n  <meta name=\"customer-lite-mcp-url\" content=\"https://mcp.example.test/mcp\"><meta name=\"customer-lite-mcp-oauth\" content=\"true\"><meta name=\"customer-lite-docs-url\" content=\"https://example.test/docs/\"><meta name=\"customer-lite-changelog-url\" content=\"https://example.test/changelog/\"><meta name=\"customer-lite-status-url\" content=\"https://status.example.test/\"><meta name=\"customer-lite-contact-url\" content=\"mailto:help@example.test\"><meta name=\"customer-lite-source-url\" content=\"https://example.test/source/\"><meta name=\"customer-lite-terms-version\" content=\"2026-11-20\"><meta name=\"customer-lite-terms-url\" content=\"https://example.test/terms/\"><meta name=\"customer-lite-privacy-url\" content=\"https://example.test/privacy/\"><meta name=\"customer-lite-turnstile-site-key\" content=\"placeholder-site-key\"><meta name=\"customer-lite-google-sign-in\" content=\"true\"><meta name=\"customer-lite-billing\" content=\"true\"></head>\n  <body>\n    <div id=\"root\"></div>\n  </body>\n</html>\n"
+    },
+    "unknown-path-holding-validators": {
+      "assetsReachedWith": [
+        {
+          "if-none-match": null,
+          "if-modified-since": null
+        },
+        {
+          "if-none-match": null,
+          "if-modified-since": null
+        }
+      ],
+      "status": 404,
+      "headers": {
+        "cache-control": "public, max-age=0, must-revalidate",
+        "content-security-policy": "default-src 'none'; script-src 'self' https://challenges.cloudflare.com; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; frame-src 'self' https://challenges.cloudflare.com; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+        "content-type": "text/html; charset=utf-8",
+        "cross-origin-opener-policy": "same-origin",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=31536000",
+        "x-content-type-options": "nosniff"
+      },
+      "body": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <title>Customer.lite</title>\n    <script type=\"module\" crossorigin src=\"/assets/index-stand-in.js\"></script>\n    <link rel=\"stylesheet\" crossorigin href=\"/assets/index-stand-in.css\">\n  <meta name=\"customer-lite-mcp-url\" content=\"https://mcp.example.test/mcp\"><meta name=\"customer-lite-mcp-oauth\" content=\"true\"><meta name=\"customer-lite-docs-url\" content=\"https://example.test/docs/\"><meta name=\"customer-lite-changelog-url\" content=\"https://example.test/changelog/\"><meta name=\"customer-lite-status-url\" content=\"https://status.example.test/\"><meta name=\"customer-lite-contact-url\" content=\"mailto:help@example.test\"><meta name=\"customer-lite-source-url\" content=\"https://example.test/source/\"><meta name=\"customer-lite-terms-version\" content=\"2026-11-20\"><meta name=\"customer-lite-terms-url\" content=\"https://example.test/terms/\"><meta name=\"customer-lite-privacy-url\" content=\"https://example.test/privacy/\"><meta name=\"customer-lite-turnstile-site-key\" content=\"placeholder-site-key\"><meta name=\"customer-lite-google-sign-in\" content=\"true\"><meta name=\"customer-lite-billing\" content=\"true\"></head>\n  <body>\n    <div id=\"root\"></div>\n  </body>\n</html>\n"
+    },
+    "email-frame": {
+      "assetsReachedWith": [
+        {
+          "if-none-match": null,
+          "if-modified-since": null
+        }
+      ],
+      "status": 200,
+      "headers": {
+        "cache-control": "public, max-age=0, must-revalidate",
+        "content-security-policy": "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src https: data:; frame-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'self'",
+        "content-type": "text/html; charset=utf-8",
+        "cross-origin-opener-policy": "same-origin",
+        "etag": "\"frame\"",
+        "last-modified": "Tue, 01 Dec 2026 00:00:00 GMT",
+        "referrer-policy": "no-referrer",
+        "strict-transport-security": "max-age=31536000",
+        "x-content-type-options": "nosniff"
+      },
+      "body": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <script src=\"/email-frame.js\"></script>\n  </head>\n  <body></body>\n</html>\n"
+    }
+  }
+}

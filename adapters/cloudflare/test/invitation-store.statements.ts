@@ -1,0 +1,1287 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import type { SentCall } from "./statement-recorder";
+
+// Recorded by invitation-store.statements.test.ts from the D1 store as it was before ADR 0079 decision 14
+// moved it to shared statements (P6): the SQL, exactly as sent, and the values bound to it, and
+// what the store answered. It stays as a pin: a change to the SQL the store sends fails that test,
+// and a deliberate one re-records this file in its own pull request. Do not edit by hand.
+
+/** What the InvitationStore answered, in the order of the test's calls. */
+export const INVITATION_STORE_OUTCOMES: unknown[] = [
+  {
+    status: "issued",
+    invitation: {
+      id: "inv_irec_bob",
+      email: "usr_irec_bob@example.test",
+      role: "member",
+      invitedBy: "usr_irec_ann",
+      issuedAt: 1900000000000,
+      expiresAt: 1900604800000,
+    },
+  },
+  {
+    status: "issued",
+    invitation: {
+      id: "inv_irec_bob",
+      email: "usr_irec_bob@example.test",
+      role: "admin",
+      invitedBy: "usr_irec_ann",
+      issuedAt: 1900000000002,
+      expiresAt: 1900604800002,
+    },
+  },
+  { status: "already_member" },
+  { status: "actor_not_admin" },
+  { status: "actor_not_admin" },
+  { status: "rate_limited", limit: "workspace" },
+  { status: "rate_limited", limit: "user" },
+  { status: "rate_limited", limit: "address" },
+  {
+    status: "issued",
+    invitation: {
+      id: "inv_irec_dan",
+      email: "usr_irec_dan@example.test",
+      role: "member",
+      invitedBy: "usr_irec_ann",
+      issuedAt: 1900000000000,
+      expiresAt: 1900604800000,
+    },
+  },
+  {
+    status: "issued",
+    invitation: {
+      id: "inv_irec_frank",
+      email: "usr_irec_frank@example.test",
+      role: "member",
+      invitedBy: "usr_irec_ann",
+      issuedAt: 1900000000000,
+      expiresAt: 1900604800000,
+    },
+  },
+  {
+    status: "issued",
+    invitation: {
+      id: "inv_irec_gina",
+      email: "usr_irec_gina@example.test",
+      role: "member",
+      invitedBy: "usr_irec_ann",
+      issuedAt: 0,
+      expiresAt: 604800000,
+    },
+  },
+  {
+    status: "issued",
+    invitation: {
+      id: "inv_irec_hank",
+      email: "usr_irec_hank@example.test",
+      role: "admin",
+      invitedBy: "usr_irec_ann",
+      issuedAt: 1900000000000,
+      expiresAt: 1900604800000,
+    },
+  },
+  [
+    {
+      id: "inv_irec_gina",
+      email: "usr_irec_gina@example.test",
+      role: "member",
+      invitedBy: "usr_irec_ann",
+      issuedAt: 0,
+      expiresAt: 604800000,
+    },
+    {
+      id: "inv_irec_dan",
+      email: "usr_irec_dan@example.test",
+      role: "member",
+      invitedBy: "usr_irec_ann",
+      issuedAt: 1900000000000,
+      expiresAt: 1900604800000,
+    },
+    {
+      id: "inv_irec_frank",
+      email: "usr_irec_frank@example.test",
+      role: "member",
+      invitedBy: "usr_irec_ann",
+      issuedAt: 1900000000000,
+      expiresAt: 1900604800000,
+    },
+    {
+      id: "inv_irec_hank",
+      email: "usr_irec_hank@example.test",
+      role: "admin",
+      invitedBy: "usr_irec_ann",
+      issuedAt: 1900000000000,
+      expiresAt: 1900604800000,
+    },
+    {
+      id: "inv_irec_bob",
+      email: "usr_irec_bob@example.test",
+      role: "admin",
+      invitedBy: "usr_irec_ann",
+      issuedAt: 1900000000002,
+      expiresAt: 1900604800002,
+    },
+  ],
+  { status: "actor_not_admin" },
+  { status: "not_found" },
+  { status: "revoked" },
+  { status: "not_found" },
+  { status: "not_found" },
+  { status: "wrong_address" },
+  { status: "wrong_address" },
+  { status: "revoked" },
+  { status: "expired" },
+  { status: "inviter_not_admin" },
+  true,
+  {
+    status: "accepted",
+    workspace: {
+      id: "wsp_irec_ann",
+      name: "Ann",
+      createdAt: 1,
+      sendApprovalRequired: false,
+      role: "admin",
+    },
+  },
+  {
+    status: "accepted",
+    workspace: {
+      id: "wsp_irec_ann",
+      name: "Ann",
+      createdAt: 1,
+      sendApprovalRequired: false,
+      role: "admin",
+    },
+  },
+  true,
+  true,
+  false,
+  "joined",
+  {
+    status: "accepted",
+    workspace: {
+      id: "wsp_irec_ann",
+      name: "Ann",
+      createdAt: 1,
+      sendApprovalRequired: false,
+      role: "member",
+    },
+  },
+  "removed",
+  { status: "used" },
+  "invited",
+  { status: "not_found" },
+  null,
+  [
+    {
+      id: "inv_irec_dan",
+      email: "usr_irec_dan@example.test",
+      role: "member",
+      invitedBy: "usr_irec_ann",
+      issuedAt: 1900000000000,
+      expiresAt: 1900604800000,
+    },
+  ],
+];
+
+export const INVITATION_STORE_STATEMENTS: SentCall[] = [
+  {
+    call: "batch",
+    statements: [
+      {
+        sql: "UPDATE invitations\n             SET role = ?3, token_hash = ?4, issued_at = ?5, expires_at = ?6, invited_by = ?7\n             WHERE workspace_id = ?1 AND email = ?2 AND accepted_at IS NULL AND revoked_at IS NULL AND EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = ?1 AND user_id = ?7 AND role = 'admin')\n        AND EXISTS (SELECT 1 FROM workspaces WHERE id = ?1 AND closed_at IS NULL)\n        AND NOT EXISTS (SELECT 1 FROM memberships m JOIN users u ON u.id = m.user_id\n    WHERE m.workspace_id = ?1 AND u.email = ?2)\n        AND ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued'\n    AND created_at > ?9) < ?10) AND ((SELECT count(*) FROM workspace_changes\n  WHERE by_kind = 'user' AND by_id = ?7 AND kind = 'invitation_issued' AND created_at > ?9) < ?11) AND ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued' AND created_at > ?9\n    AND json_extract(detail, '$.invitationId') IN\n      (SELECT id FROM invitations WHERE workspace_id = ?1 AND email = ?2)) < ?12)",
+        params: [
+          "wsp_irec_ann",
+          "usr_irec_bob@example.test",
+          "member",
+          "hash_irec_bob",
+          1900000000000,
+          1900604800000,
+          "usr_irec_ann",
+          "inv_irec_bob",
+          0,
+          99,
+          99,
+          99,
+        ],
+      },
+      {
+        sql: "INSERT INTO invitations\n               (id, workspace_id, email, role, token_hash, invited_by, issued_at, expires_at)\n             SELECT ?8, ?1, ?2, ?3, ?4, ?7, ?5, ?6\n             WHERE EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = ?1 AND user_id = ?7 AND role = 'admin')\n        AND EXISTS (SELECT 1 FROM workspaces WHERE id = ?1 AND closed_at IS NULL)\n        AND NOT EXISTS (SELECT 1 FROM memberships m JOIN users u ON u.id = m.user_id\n    WHERE m.workspace_id = ?1 AND u.email = ?2)\n        AND ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued'\n    AND created_at > ?9) < ?10) AND ((SELECT count(*) FROM workspace_changes\n  WHERE by_kind = 'user' AND by_id = ?7 AND kind = 'invitation_issued' AND created_at > ?9) < ?11) AND ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued' AND created_at > ?9\n    AND json_extract(detail, '$.invitationId') IN\n      (SELECT id FROM invitations WHERE workspace_id = ?1 AND email = ?2)) < ?12) AND NOT EXISTS (SELECT id FROM invitations WHERE workspace_id = ?1 AND email = ?2 AND accepted_at IS NULL AND revoked_at IS NULL)",
+        params: [
+          "wsp_irec_ann",
+          "usr_irec_bob@example.test",
+          "member",
+          "hash_irec_bob",
+          1900000000000,
+          1900604800000,
+          "usr_irec_ann",
+          "inv_irec_bob",
+          0,
+          99,
+          99,
+          99,
+        ],
+      },
+      {
+        sql: "INSERT INTO workspace_changes\n         (workspace_id, project_id, id, created_at, kind, detail, by_kind, by_id)\n       SELECT workspace_id, NULL, ?3, ?4, 'invitation_issued', json_object('invitationId', id, 'role', role), 'user', invited_by\n       FROM invitations WHERE workspace_id = ?1 AND token_hash = ?2",
+        params: ["wsp_irec_ann", "hash_irec_bob", "chg_irec_1", 1900000000001],
+      },
+      {
+        sql: "SELECT id, email, role, invited_by, issued_at, expires_at FROM invitations\n             WHERE workspace_id = ?1 AND token_hash = ?2",
+        params: ["wsp_irec_ann", "hash_irec_bob"],
+      },
+      {
+        sql: "SELECT EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = ?1 AND user_id = ?7 AND role = 'admin')\n        AND EXISTS (SELECT 1 FROM workspaces WHERE id = ?1 AND closed_at IS NULL) AS admin, EXISTS (SELECT 1 FROM memberships m JOIN users u ON u.id = m.user_id\n    WHERE m.workspace_id = ?1 AND u.email = ?2) AS member,\n                    ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued'\n    AND created_at > ?9) < ?10) AS workspace_ok, ((SELECT count(*) FROM workspace_changes\n  WHERE by_kind = 'user' AND by_id = ?7 AND kind = 'invitation_issued' AND created_at > ?9) < ?11) AS user_ok,\n                    ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued' AND created_at > ?9\n    AND json_extract(detail, '$.invitationId') IN\n      (SELECT id FROM invitations WHERE workspace_id = ?1 AND email = ?2)) < ?12) AS address_ok",
+        params: [
+          "wsp_irec_ann",
+          "usr_irec_bob@example.test",
+          "member",
+          "hash_irec_bob",
+          1900000000000,
+          1900604800000,
+          "usr_irec_ann",
+          "inv_irec_bob",
+          0,
+          99,
+          99,
+          99,
+        ],
+      },
+    ],
+  },
+  {
+    call: "batch",
+    statements: [
+      {
+        sql: "UPDATE invitations\n             SET role = ?3, token_hash = ?4, issued_at = ?5, expires_at = ?6, invited_by = ?7\n             WHERE workspace_id = ?1 AND email = ?2 AND accepted_at IS NULL AND revoked_at IS NULL AND EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = ?1 AND user_id = ?7 AND role = 'admin')\n        AND EXISTS (SELECT 1 FROM workspaces WHERE id = ?1 AND closed_at IS NULL)\n        AND NOT EXISTS (SELECT 1 FROM memberships m JOIN users u ON u.id = m.user_id\n    WHERE m.workspace_id = ?1 AND u.email = ?2)\n        AND ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued'\n    AND created_at > ?9) < ?10) AND ((SELECT count(*) FROM workspace_changes\n  WHERE by_kind = 'user' AND by_id = ?7 AND kind = 'invitation_issued' AND created_at > ?9) < ?11) AND ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued' AND created_at > ?9\n    AND json_extract(detail, '$.invitationId') IN\n      (SELECT id FROM invitations WHERE workspace_id = ?1 AND email = ?2)) < ?12)",
+        params: [
+          "wsp_irec_ann",
+          "usr_irec_bob@example.test",
+          "admin",
+          "hash_irec_bob2",
+          1900000000002,
+          1900604800002,
+          "usr_irec_ann",
+          "inv_irec_bob2",
+          0,
+          99,
+          99,
+          99,
+        ],
+      },
+      {
+        sql: "INSERT INTO invitations\n               (id, workspace_id, email, role, token_hash, invited_by, issued_at, expires_at)\n             SELECT ?8, ?1, ?2, ?3, ?4, ?7, ?5, ?6\n             WHERE EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = ?1 AND user_id = ?7 AND role = 'admin')\n        AND EXISTS (SELECT 1 FROM workspaces WHERE id = ?1 AND closed_at IS NULL)\n        AND NOT EXISTS (SELECT 1 FROM memberships m JOIN users u ON u.id = m.user_id\n    WHERE m.workspace_id = ?1 AND u.email = ?2)\n        AND ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued'\n    AND created_at > ?9) < ?10) AND ((SELECT count(*) FROM workspace_changes\n  WHERE by_kind = 'user' AND by_id = ?7 AND kind = 'invitation_issued' AND created_at > ?9) < ?11) AND ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued' AND created_at > ?9\n    AND json_extract(detail, '$.invitationId') IN\n      (SELECT id FROM invitations WHERE workspace_id = ?1 AND email = ?2)) < ?12) AND NOT EXISTS (SELECT id FROM invitations WHERE workspace_id = ?1 AND email = ?2 AND accepted_at IS NULL AND revoked_at IS NULL)",
+        params: [
+          "wsp_irec_ann",
+          "usr_irec_bob@example.test",
+          "admin",
+          "hash_irec_bob2",
+          1900000000002,
+          1900604800002,
+          "usr_irec_ann",
+          "inv_irec_bob2",
+          0,
+          99,
+          99,
+          99,
+        ],
+      },
+      {
+        sql: "INSERT INTO workspace_changes\n         (workspace_id, project_id, id, created_at, kind, detail, by_kind, by_id)\n       SELECT workspace_id, NULL, ?3, ?4, 'invitation_issued', json_object('invitationId', id, 'role', role), 'user', invited_by\n       FROM invitations WHERE workspace_id = ?1 AND token_hash = ?2",
+        params: ["wsp_irec_ann", "hash_irec_bob2", "chg_irec_2", 1900000000002],
+      },
+      {
+        sql: "SELECT id, email, role, invited_by, issued_at, expires_at FROM invitations\n             WHERE workspace_id = ?1 AND token_hash = ?2",
+        params: ["wsp_irec_ann", "hash_irec_bob2"],
+      },
+      {
+        sql: "SELECT EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = ?1 AND user_id = ?7 AND role = 'admin')\n        AND EXISTS (SELECT 1 FROM workspaces WHERE id = ?1 AND closed_at IS NULL) AS admin, EXISTS (SELECT 1 FROM memberships m JOIN users u ON u.id = m.user_id\n    WHERE m.workspace_id = ?1 AND u.email = ?2) AS member,\n                    ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued'\n    AND created_at > ?9) < ?10) AS workspace_ok, ((SELECT count(*) FROM workspace_changes\n  WHERE by_kind = 'user' AND by_id = ?7 AND kind = 'invitation_issued' AND created_at > ?9) < ?11) AS user_ok,\n                    ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued' AND created_at > ?9\n    AND json_extract(detail, '$.invitationId') IN\n      (SELECT id FROM invitations WHERE workspace_id = ?1 AND email = ?2)) < ?12) AS address_ok",
+        params: [
+          "wsp_irec_ann",
+          "usr_irec_bob@example.test",
+          "admin",
+          "hash_irec_bob2",
+          1900000000002,
+          1900604800002,
+          "usr_irec_ann",
+          "inv_irec_bob2",
+          0,
+          99,
+          99,
+          99,
+        ],
+      },
+    ],
+  },
+  {
+    call: "batch",
+    statements: [
+      {
+        sql: "UPDATE invitations\n             SET role = ?3, token_hash = ?4, issued_at = ?5, expires_at = ?6, invited_by = ?7\n             WHERE workspace_id = ?1 AND email = ?2 AND accepted_at IS NULL AND revoked_at IS NULL AND EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = ?1 AND user_id = ?7 AND role = 'admin')\n        AND EXISTS (SELECT 1 FROM workspaces WHERE id = ?1 AND closed_at IS NULL)\n        AND NOT EXISTS (SELECT 1 FROM memberships m JOIN users u ON u.id = m.user_id\n    WHERE m.workspace_id = ?1 AND u.email = ?2)\n        AND ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued'\n    AND created_at > ?9) < ?10) AND ((SELECT count(*) FROM workspace_changes\n  WHERE by_kind = 'user' AND by_id = ?7 AND kind = 'invitation_issued' AND created_at > ?9) < ?11) AND ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued' AND created_at > ?9\n    AND json_extract(detail, '$.invitationId') IN\n      (SELECT id FROM invitations WHERE workspace_id = ?1 AND email = ?2)) < ?12)",
+        params: [
+          "wsp_irec_ann",
+          "usr_irec_carl@example.test",
+          "member",
+          "hash_irec_carl",
+          1900000000000,
+          1900604800000,
+          "usr_irec_ann",
+          "inv_irec_carl",
+          0,
+          99,
+          99,
+          99,
+        ],
+      },
+      {
+        sql: "INSERT INTO invitations\n               (id, workspace_id, email, role, token_hash, invited_by, issued_at, expires_at)\n             SELECT ?8, ?1, ?2, ?3, ?4, ?7, ?5, ?6\n             WHERE EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = ?1 AND user_id = ?7 AND role = 'admin')\n        AND EXISTS (SELECT 1 FROM workspaces WHERE id = ?1 AND closed_at IS NULL)\n        AND NOT EXISTS (SELECT 1 FROM memberships m JOIN users u ON u.id = m.user_id\n    WHERE m.workspace_id = ?1 AND u.email = ?2)\n        AND ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued'\n    AND created_at > ?9) < ?10) AND ((SELECT count(*) FROM workspace_changes\n  WHERE by_kind = 'user' AND by_id = ?7 AND kind = 'invitation_issued' AND created_at > ?9) < ?11) AND ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued' AND created_at > ?9\n    AND json_extract(detail, '$.invitationId') IN\n      (SELECT id FROM invitations WHERE workspace_id = ?1 AND email = ?2)) < ?12) AND NOT EXISTS (SELECT id FROM invitations WHERE workspace_id = ?1 AND email = ?2 AND accepted_at IS NULL AND revoked_at IS NULL)",
+        params: [
+          "wsp_irec_ann",
+          "usr_irec_carl@example.test",
+          "member",
+          "hash_irec_carl",
+          1900000000000,
+          1900604800000,
+          "usr_irec_ann",
+          "inv_irec_carl",
+          0,
+          99,
+          99,
+          99,
+        ],
+      },
+      {
+        sql: "INSERT INTO workspace_changes\n         (workspace_id, project_id, id, created_at, kind, detail, by_kind, by_id)\n       SELECT workspace_id, NULL, ?3, ?4, 'invitation_issued', json_object('invitationId', id, 'role', role), 'user', invited_by\n       FROM invitations WHERE workspace_id = ?1 AND token_hash = ?2",
+        params: ["wsp_irec_ann", "hash_irec_carl", "chg_irec_3", 1900000000003],
+      },
+      {
+        sql: "SELECT id, email, role, invited_by, issued_at, expires_at FROM invitations\n             WHERE workspace_id = ?1 AND token_hash = ?2",
+        params: ["wsp_irec_ann", "hash_irec_carl"],
+      },
+      {
+        sql: "SELECT EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = ?1 AND user_id = ?7 AND role = 'admin')\n        AND EXISTS (SELECT 1 FROM workspaces WHERE id = ?1 AND closed_at IS NULL) AS admin, EXISTS (SELECT 1 FROM memberships m JOIN users u ON u.id = m.user_id\n    WHERE m.workspace_id = ?1 AND u.email = ?2) AS member,\n                    ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued'\n    AND created_at > ?9) < ?10) AS workspace_ok, ((SELECT count(*) FROM workspace_changes\n  WHERE by_kind = 'user' AND by_id = ?7 AND kind = 'invitation_issued' AND created_at > ?9) < ?11) AS user_ok,\n                    ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued' AND created_at > ?9\n    AND json_extract(detail, '$.invitationId') IN\n      (SELECT id FROM invitations WHERE workspace_id = ?1 AND email = ?2)) < ?12) AS address_ok",
+        params: [
+          "wsp_irec_ann",
+          "usr_irec_carl@example.test",
+          "member",
+          "hash_irec_carl",
+          1900000000000,
+          1900604800000,
+          "usr_irec_ann",
+          "inv_irec_carl",
+          0,
+          99,
+          99,
+          99,
+        ],
+      },
+    ],
+  },
+  {
+    call: "batch",
+    statements: [
+      {
+        sql: "UPDATE invitations\n             SET role = ?3, token_hash = ?4, issued_at = ?5, expires_at = ?6, invited_by = ?7\n             WHERE workspace_id = ?1 AND email = ?2 AND accepted_at IS NULL AND revoked_at IS NULL AND EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = ?1 AND user_id = ?7 AND role = 'admin')\n        AND EXISTS (SELECT 1 FROM workspaces WHERE id = ?1 AND closed_at IS NULL)\n        AND NOT EXISTS (SELECT 1 FROM memberships m JOIN users u ON u.id = m.user_id\n    WHERE m.workspace_id = ?1 AND u.email = ?2)\n        AND ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued'\n    AND created_at > ?9) < ?10) AND ((SELECT count(*) FROM workspace_changes\n  WHERE by_kind = 'user' AND by_id = ?7 AND kind = 'invitation_issued' AND created_at > ?9) < ?11) AND ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued' AND created_at > ?9\n    AND json_extract(detail, '$.invitationId') IN\n      (SELECT id FROM invitations WHERE workspace_id = ?1 AND email = ?2)) < ?12)",
+        params: [
+          "wsp_irec_ann",
+          "usr_irec_gina@example.test",
+          "member",
+          "hash_irec_x1",
+          1900000000000,
+          1900604800000,
+          "usr_irec_carl",
+          "inv_irec_x1",
+          0,
+          99,
+          99,
+          99,
+        ],
+      },
+      {
+        sql: "INSERT INTO invitations\n               (id, workspace_id, email, role, token_hash, invited_by, issued_at, expires_at)\n             SELECT ?8, ?1, ?2, ?3, ?4, ?7, ?5, ?6\n             WHERE EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = ?1 AND user_id = ?7 AND role = 'admin')\n        AND EXISTS (SELECT 1 FROM workspaces WHERE id = ?1 AND closed_at IS NULL)\n        AND NOT EXISTS (SELECT 1 FROM memberships m JOIN users u ON u.id = m.user_id\n    WHERE m.workspace_id = ?1 AND u.email = ?2)\n        AND ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued'\n    AND created_at > ?9) < ?10) AND ((SELECT count(*) FROM workspace_changes\n  WHERE by_kind = 'user' AND by_id = ?7 AND kind = 'invitation_issued' AND created_at > ?9) < ?11) AND ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued' AND created_at > ?9\n    AND json_extract(detail, '$.invitationId') IN\n      (SELECT id FROM invitations WHERE workspace_id = ?1 AND email = ?2)) < ?12) AND NOT EXISTS (SELECT id FROM invitations WHERE workspace_id = ?1 AND email = ?2 AND accepted_at IS NULL AND revoked_at IS NULL)",
+        params: [
+          "wsp_irec_ann",
+          "usr_irec_gina@example.test",
+          "member",
+          "hash_irec_x1",
+          1900000000000,
+          1900604800000,
+          "usr_irec_carl",
+          "inv_irec_x1",
+          0,
+          99,
+          99,
+          99,
+        ],
+      },
+      {
+        sql: "INSERT INTO workspace_changes\n         (workspace_id, project_id, id, created_at, kind, detail, by_kind, by_id)\n       SELECT workspace_id, NULL, ?3, ?4, 'invitation_issued', json_object('invitationId', id, 'role', role), 'user', invited_by\n       FROM invitations WHERE workspace_id = ?1 AND token_hash = ?2",
+        params: ["wsp_irec_ann", "hash_irec_x1", "chg_irec_4", 1900000000004],
+      },
+      {
+        sql: "SELECT id, email, role, invited_by, issued_at, expires_at FROM invitations\n             WHERE workspace_id = ?1 AND token_hash = ?2",
+        params: ["wsp_irec_ann", "hash_irec_x1"],
+      },
+      {
+        sql: "SELECT EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = ?1 AND user_id = ?7 AND role = 'admin')\n        AND EXISTS (SELECT 1 FROM workspaces WHERE id = ?1 AND closed_at IS NULL) AS admin, EXISTS (SELECT 1 FROM memberships m JOIN users u ON u.id = m.user_id\n    WHERE m.workspace_id = ?1 AND u.email = ?2) AS member,\n                    ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued'\n    AND created_at > ?9) < ?10) AS workspace_ok, ((SELECT count(*) FROM workspace_changes\n  WHERE by_kind = 'user' AND by_id = ?7 AND kind = 'invitation_issued' AND created_at > ?9) < ?11) AS user_ok,\n                    ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued' AND created_at > ?9\n    AND json_extract(detail, '$.invitationId') IN\n      (SELECT id FROM invitations WHERE workspace_id = ?1 AND email = ?2)) < ?12) AS address_ok",
+        params: [
+          "wsp_irec_ann",
+          "usr_irec_gina@example.test",
+          "member",
+          "hash_irec_x1",
+          1900000000000,
+          1900604800000,
+          "usr_irec_carl",
+          "inv_irec_x1",
+          0,
+          99,
+          99,
+          99,
+        ],
+      },
+    ],
+  },
+  {
+    call: "batch",
+    statements: [
+      {
+        sql: "UPDATE invitations\n             SET role = ?3, token_hash = ?4, issued_at = ?5, expires_at = ?6, invited_by = ?7\n             WHERE workspace_id = ?1 AND email = ?2 AND accepted_at IS NULL AND revoked_at IS NULL AND EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = ?1 AND user_id = ?7 AND role = 'admin')\n        AND EXISTS (SELECT 1 FROM workspaces WHERE id = ?1 AND closed_at IS NULL)\n        AND NOT EXISTS (SELECT 1 FROM memberships m JOIN users u ON u.id = m.user_id\n    WHERE m.workspace_id = ?1 AND u.email = ?2)\n        AND ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued'\n    AND created_at > ?9) < ?10) AND ((SELECT count(*) FROM workspace_changes\n  WHERE by_kind = 'user' AND by_id = ?7 AND kind = 'invitation_issued' AND created_at > ?9) < ?11) AND ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued' AND created_at > ?9\n    AND json_extract(detail, '$.invitationId') IN\n      (SELECT id FROM invitations WHERE workspace_id = ?1 AND email = ?2)) < ?12)",
+        params: [
+          "wsp_irec_shut",
+          "usr_irec_gina@example.test",
+          "member",
+          "hash_irec_x2",
+          1900000000000,
+          1900604800000,
+          "usr_irec_ann",
+          "inv_irec_x2",
+          0,
+          99,
+          99,
+          99,
+        ],
+      },
+      {
+        sql: "INSERT INTO invitations\n               (id, workspace_id, email, role, token_hash, invited_by, issued_at, expires_at)\n             SELECT ?8, ?1, ?2, ?3, ?4, ?7, ?5, ?6\n             WHERE EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = ?1 AND user_id = ?7 AND role = 'admin')\n        AND EXISTS (SELECT 1 FROM workspaces WHERE id = ?1 AND closed_at IS NULL)\n        AND NOT EXISTS (SELECT 1 FROM memberships m JOIN users u ON u.id = m.user_id\n    WHERE m.workspace_id = ?1 AND u.email = ?2)\n        AND ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued'\n    AND created_at > ?9) < ?10) AND ((SELECT count(*) FROM workspace_changes\n  WHERE by_kind = 'user' AND by_id = ?7 AND kind = 'invitation_issued' AND created_at > ?9) < ?11) AND ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued' AND created_at > ?9\n    AND json_extract(detail, '$.invitationId') IN\n      (SELECT id FROM invitations WHERE workspace_id = ?1 AND email = ?2)) < ?12) AND NOT EXISTS (SELECT id FROM invitations WHERE workspace_id = ?1 AND email = ?2 AND accepted_at IS NULL AND revoked_at IS NULL)",
+        params: [
+          "wsp_irec_shut",
+          "usr_irec_gina@example.test",
+          "member",
+          "hash_irec_x2",
+          1900000000000,
+          1900604800000,
+          "usr_irec_ann",
+          "inv_irec_x2",
+          0,
+          99,
+          99,
+          99,
+        ],
+      },
+      {
+        sql: "INSERT INTO workspace_changes\n         (workspace_id, project_id, id, created_at, kind, detail, by_kind, by_id)\n       SELECT workspace_id, NULL, ?3, ?4, 'invitation_issued', json_object('invitationId', id, 'role', role), 'user', invited_by\n       FROM invitations WHERE workspace_id = ?1 AND token_hash = ?2",
+        params: ["wsp_irec_shut", "hash_irec_x2", "chg_irec_5", 1900000000005],
+      },
+      {
+        sql: "SELECT id, email, role, invited_by, issued_at, expires_at FROM invitations\n             WHERE workspace_id = ?1 AND token_hash = ?2",
+        params: ["wsp_irec_shut", "hash_irec_x2"],
+      },
+      {
+        sql: "SELECT EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = ?1 AND user_id = ?7 AND role = 'admin')\n        AND EXISTS (SELECT 1 FROM workspaces WHERE id = ?1 AND closed_at IS NULL) AS admin, EXISTS (SELECT 1 FROM memberships m JOIN users u ON u.id = m.user_id\n    WHERE m.workspace_id = ?1 AND u.email = ?2) AS member,\n                    ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued'\n    AND created_at > ?9) < ?10) AS workspace_ok, ((SELECT count(*) FROM workspace_changes\n  WHERE by_kind = 'user' AND by_id = ?7 AND kind = 'invitation_issued' AND created_at > ?9) < ?11) AS user_ok,\n                    ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued' AND created_at > ?9\n    AND json_extract(detail, '$.invitationId') IN\n      (SELECT id FROM invitations WHERE workspace_id = ?1 AND email = ?2)) < ?12) AS address_ok",
+        params: [
+          "wsp_irec_shut",
+          "usr_irec_gina@example.test",
+          "member",
+          "hash_irec_x2",
+          1900000000000,
+          1900604800000,
+          "usr_irec_ann",
+          "inv_irec_x2",
+          0,
+          99,
+          99,
+          99,
+        ],
+      },
+    ],
+  },
+  {
+    call: "batch",
+    statements: [
+      {
+        sql: "UPDATE invitations\n             SET role = ?3, token_hash = ?4, issued_at = ?5, expires_at = ?6, invited_by = ?7\n             WHERE workspace_id = ?1 AND email = ?2 AND accepted_at IS NULL AND revoked_at IS NULL AND EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = ?1 AND user_id = ?7 AND role = 'admin')\n        AND EXISTS (SELECT 1 FROM workspaces WHERE id = ?1 AND closed_at IS NULL)\n        AND NOT EXISTS (SELECT 1 FROM memberships m JOIN users u ON u.id = m.user_id\n    WHERE m.workspace_id = ?1 AND u.email = ?2)\n        AND ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued'\n    AND created_at > ?9) < ?10) AND ((SELECT count(*) FROM workspace_changes\n  WHERE by_kind = 'user' AND by_id = ?7 AND kind = 'invitation_issued' AND created_at > ?9) < ?11) AND ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued' AND created_at > ?9\n    AND json_extract(detail, '$.invitationId') IN\n      (SELECT id FROM invitations WHERE workspace_id = ?1 AND email = ?2)) < ?12)",
+        params: [
+          "wsp_irec_ann",
+          "usr_irec_gina@example.test",
+          "member",
+          "hash_irec_x3",
+          1900000000000,
+          1900604800000,
+          "usr_irec_ann",
+          "inv_irec_x3",
+          0,
+          2,
+          99,
+          99,
+        ],
+      },
+      {
+        sql: "INSERT INTO invitations\n               (id, workspace_id, email, role, token_hash, invited_by, issued_at, expires_at)\n             SELECT ?8, ?1, ?2, ?3, ?4, ?7, ?5, ?6\n             WHERE EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = ?1 AND user_id = ?7 AND role = 'admin')\n        AND EXISTS (SELECT 1 FROM workspaces WHERE id = ?1 AND closed_at IS NULL)\n        AND NOT EXISTS (SELECT 1 FROM memberships m JOIN users u ON u.id = m.user_id\n    WHERE m.workspace_id = ?1 AND u.email = ?2)\n        AND ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued'\n    AND created_at > ?9) < ?10) AND ((SELECT count(*) FROM workspace_changes\n  WHERE by_kind = 'user' AND by_id = ?7 AND kind = 'invitation_issued' AND created_at > ?9) < ?11) AND ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued' AND created_at > ?9\n    AND json_extract(detail, '$.invitationId') IN\n      (SELECT id FROM invitations WHERE workspace_id = ?1 AND email = ?2)) < ?12) AND NOT EXISTS (SELECT id FROM invitations WHERE workspace_id = ?1 AND email = ?2 AND accepted_at IS NULL AND revoked_at IS NULL)",
+        params: [
+          "wsp_irec_ann",
+          "usr_irec_gina@example.test",
+          "member",
+          "hash_irec_x3",
+          1900000000000,
+          1900604800000,
+          "usr_irec_ann",
+          "inv_irec_x3",
+          0,
+          2,
+          99,
+          99,
+        ],
+      },
+      {
+        sql: "INSERT INTO workspace_changes\n         (workspace_id, project_id, id, created_at, kind, detail, by_kind, by_id)\n       SELECT workspace_id, NULL, ?3, ?4, 'invitation_issued', json_object('invitationId', id, 'role', role), 'user', invited_by\n       FROM invitations WHERE workspace_id = ?1 AND token_hash = ?2",
+        params: ["wsp_irec_ann", "hash_irec_x3", "chg_irec_6", 1900000000006],
+      },
+      {
+        sql: "SELECT id, email, role, invited_by, issued_at, expires_at FROM invitations\n             WHERE workspace_id = ?1 AND token_hash = ?2",
+        params: ["wsp_irec_ann", "hash_irec_x3"],
+      },
+      {
+        sql: "SELECT EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = ?1 AND user_id = ?7 AND role = 'admin')\n        AND EXISTS (SELECT 1 FROM workspaces WHERE id = ?1 AND closed_at IS NULL) AS admin, EXISTS (SELECT 1 FROM memberships m JOIN users u ON u.id = m.user_id\n    WHERE m.workspace_id = ?1 AND u.email = ?2) AS member,\n                    ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued'\n    AND created_at > ?9) < ?10) AS workspace_ok, ((SELECT count(*) FROM workspace_changes\n  WHERE by_kind = 'user' AND by_id = ?7 AND kind = 'invitation_issued' AND created_at > ?9) < ?11) AS user_ok,\n                    ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued' AND created_at > ?9\n    AND json_extract(detail, '$.invitationId') IN\n      (SELECT id FROM invitations WHERE workspace_id = ?1 AND email = ?2)) < ?12) AS address_ok",
+        params: [
+          "wsp_irec_ann",
+          "usr_irec_gina@example.test",
+          "member",
+          "hash_irec_x3",
+          1900000000000,
+          1900604800000,
+          "usr_irec_ann",
+          "inv_irec_x3",
+          0,
+          2,
+          99,
+          99,
+        ],
+      },
+    ],
+  },
+  {
+    call: "batch",
+    statements: [
+      {
+        sql: "UPDATE invitations\n             SET role = ?3, token_hash = ?4, issued_at = ?5, expires_at = ?6, invited_by = ?7\n             WHERE workspace_id = ?1 AND email = ?2 AND accepted_at IS NULL AND revoked_at IS NULL AND EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = ?1 AND user_id = ?7 AND role = 'admin')\n        AND EXISTS (SELECT 1 FROM workspaces WHERE id = ?1 AND closed_at IS NULL)\n        AND NOT EXISTS (SELECT 1 FROM memberships m JOIN users u ON u.id = m.user_id\n    WHERE m.workspace_id = ?1 AND u.email = ?2)\n        AND ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued'\n    AND created_at > ?9) < ?10) AND ((SELECT count(*) FROM workspace_changes\n  WHERE by_kind = 'user' AND by_id = ?7 AND kind = 'invitation_issued' AND created_at > ?9) < ?11) AND ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued' AND created_at > ?9\n    AND json_extract(detail, '$.invitationId') IN\n      (SELECT id FROM invitations WHERE workspace_id = ?1 AND email = ?2)) < ?12)",
+        params: [
+          "wsp_irec_ann",
+          "usr_irec_gina@example.test",
+          "member",
+          "hash_irec_x4",
+          1900000000000,
+          1900604800000,
+          "usr_irec_ann",
+          "inv_irec_x4",
+          0,
+          99,
+          2,
+          99,
+        ],
+      },
+      {
+        sql: "INSERT INTO invitations\n               (id, workspace_id, email, role, token_hash, invited_by, issued_at, expires_at)\n             SELECT ?8, ?1, ?2, ?3, ?4, ?7, ?5, ?6\n             WHERE EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = ?1 AND user_id = ?7 AND role = 'admin')\n        AND EXISTS (SELECT 1 FROM workspaces WHERE id = ?1 AND closed_at IS NULL)\n        AND NOT EXISTS (SELECT 1 FROM memberships m JOIN users u ON u.id = m.user_id\n    WHERE m.workspace_id = ?1 AND u.email = ?2)\n        AND ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued'\n    AND created_at > ?9) < ?10) AND ((SELECT count(*) FROM workspace_changes\n  WHERE by_kind = 'user' AND by_id = ?7 AND kind = 'invitation_issued' AND created_at > ?9) < ?11) AND ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued' AND created_at > ?9\n    AND json_extract(detail, '$.invitationId') IN\n      (SELECT id FROM invitations WHERE workspace_id = ?1 AND email = ?2)) < ?12) AND NOT EXISTS (SELECT id FROM invitations WHERE workspace_id = ?1 AND email = ?2 AND accepted_at IS NULL AND revoked_at IS NULL)",
+        params: [
+          "wsp_irec_ann",
+          "usr_irec_gina@example.test",
+          "member",
+          "hash_irec_x4",
+          1900000000000,
+          1900604800000,
+          "usr_irec_ann",
+          "inv_irec_x4",
+          0,
+          99,
+          2,
+          99,
+        ],
+      },
+      {
+        sql: "INSERT INTO workspace_changes\n         (workspace_id, project_id, id, created_at, kind, detail, by_kind, by_id)\n       SELECT workspace_id, NULL, ?3, ?4, 'invitation_issued', json_object('invitationId', id, 'role', role), 'user', invited_by\n       FROM invitations WHERE workspace_id = ?1 AND token_hash = ?2",
+        params: ["wsp_irec_ann", "hash_irec_x4", "chg_irec_7", 1900000000007],
+      },
+      {
+        sql: "SELECT id, email, role, invited_by, issued_at, expires_at FROM invitations\n             WHERE workspace_id = ?1 AND token_hash = ?2",
+        params: ["wsp_irec_ann", "hash_irec_x4"],
+      },
+      {
+        sql: "SELECT EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = ?1 AND user_id = ?7 AND role = 'admin')\n        AND EXISTS (SELECT 1 FROM workspaces WHERE id = ?1 AND closed_at IS NULL) AS admin, EXISTS (SELECT 1 FROM memberships m JOIN users u ON u.id = m.user_id\n    WHERE m.workspace_id = ?1 AND u.email = ?2) AS member,\n                    ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued'\n    AND created_at > ?9) < ?10) AS workspace_ok, ((SELECT count(*) FROM workspace_changes\n  WHERE by_kind = 'user' AND by_id = ?7 AND kind = 'invitation_issued' AND created_at > ?9) < ?11) AS user_ok,\n                    ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued' AND created_at > ?9\n    AND json_extract(detail, '$.invitationId') IN\n      (SELECT id FROM invitations WHERE workspace_id = ?1 AND email = ?2)) < ?12) AS address_ok",
+        params: [
+          "wsp_irec_ann",
+          "usr_irec_gina@example.test",
+          "member",
+          "hash_irec_x4",
+          1900000000000,
+          1900604800000,
+          "usr_irec_ann",
+          "inv_irec_x4",
+          0,
+          99,
+          2,
+          99,
+        ],
+      },
+    ],
+  },
+  {
+    call: "batch",
+    statements: [
+      {
+        sql: "UPDATE invitations\n             SET role = ?3, token_hash = ?4, issued_at = ?5, expires_at = ?6, invited_by = ?7\n             WHERE workspace_id = ?1 AND email = ?2 AND accepted_at IS NULL AND revoked_at IS NULL AND EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = ?1 AND user_id = ?7 AND role = 'admin')\n        AND EXISTS (SELECT 1 FROM workspaces WHERE id = ?1 AND closed_at IS NULL)\n        AND NOT EXISTS (SELECT 1 FROM memberships m JOIN users u ON u.id = m.user_id\n    WHERE m.workspace_id = ?1 AND u.email = ?2)\n        AND ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued'\n    AND created_at > ?9) < ?10) AND ((SELECT count(*) FROM workspace_changes\n  WHERE by_kind = 'user' AND by_id = ?7 AND kind = 'invitation_issued' AND created_at > ?9) < ?11) AND ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued' AND created_at > ?9\n    AND json_extract(detail, '$.invitationId') IN\n      (SELECT id FROM invitations WHERE workspace_id = ?1 AND email = ?2)) < ?12)",
+        params: [
+          "wsp_irec_ann",
+          "usr_irec_bob@example.test",
+          "member",
+          "hash_irec_x5",
+          1900000000000,
+          1900604800000,
+          "usr_irec_ann",
+          "inv_irec_x5",
+          0,
+          99,
+          99,
+          2,
+        ],
+      },
+      {
+        sql: "INSERT INTO invitations\n               (id, workspace_id, email, role, token_hash, invited_by, issued_at, expires_at)\n             SELECT ?8, ?1, ?2, ?3, ?4, ?7, ?5, ?6\n             WHERE EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = ?1 AND user_id = ?7 AND role = 'admin')\n        AND EXISTS (SELECT 1 FROM workspaces WHERE id = ?1 AND closed_at IS NULL)\n        AND NOT EXISTS (SELECT 1 FROM memberships m JOIN users u ON u.id = m.user_id\n    WHERE m.workspace_id = ?1 AND u.email = ?2)\n        AND ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued'\n    AND created_at > ?9) < ?10) AND ((SELECT count(*) FROM workspace_changes\n  WHERE by_kind = 'user' AND by_id = ?7 AND kind = 'invitation_issued' AND created_at > ?9) < ?11) AND ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued' AND created_at > ?9\n    AND json_extract(detail, '$.invitationId') IN\n      (SELECT id FROM invitations WHERE workspace_id = ?1 AND email = ?2)) < ?12) AND NOT EXISTS (SELECT id FROM invitations WHERE workspace_id = ?1 AND email = ?2 AND accepted_at IS NULL AND revoked_at IS NULL)",
+        params: [
+          "wsp_irec_ann",
+          "usr_irec_bob@example.test",
+          "member",
+          "hash_irec_x5",
+          1900000000000,
+          1900604800000,
+          "usr_irec_ann",
+          "inv_irec_x5",
+          0,
+          99,
+          99,
+          2,
+        ],
+      },
+      {
+        sql: "INSERT INTO workspace_changes\n         (workspace_id, project_id, id, created_at, kind, detail, by_kind, by_id)\n       SELECT workspace_id, NULL, ?3, ?4, 'invitation_issued', json_object('invitationId', id, 'role', role), 'user', invited_by\n       FROM invitations WHERE workspace_id = ?1 AND token_hash = ?2",
+        params: ["wsp_irec_ann", "hash_irec_x5", "chg_irec_8", 1900000000008],
+      },
+      {
+        sql: "SELECT id, email, role, invited_by, issued_at, expires_at FROM invitations\n             WHERE workspace_id = ?1 AND token_hash = ?2",
+        params: ["wsp_irec_ann", "hash_irec_x5"],
+      },
+      {
+        sql: "SELECT EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = ?1 AND user_id = ?7 AND role = 'admin')\n        AND EXISTS (SELECT 1 FROM workspaces WHERE id = ?1 AND closed_at IS NULL) AS admin, EXISTS (SELECT 1 FROM memberships m JOIN users u ON u.id = m.user_id\n    WHERE m.workspace_id = ?1 AND u.email = ?2) AS member,\n                    ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued'\n    AND created_at > ?9) < ?10) AS workspace_ok, ((SELECT count(*) FROM workspace_changes\n  WHERE by_kind = 'user' AND by_id = ?7 AND kind = 'invitation_issued' AND created_at > ?9) < ?11) AS user_ok,\n                    ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued' AND created_at > ?9\n    AND json_extract(detail, '$.invitationId') IN\n      (SELECT id FROM invitations WHERE workspace_id = ?1 AND email = ?2)) < ?12) AS address_ok",
+        params: [
+          "wsp_irec_ann",
+          "usr_irec_bob@example.test",
+          "member",
+          "hash_irec_x5",
+          1900000000000,
+          1900604800000,
+          "usr_irec_ann",
+          "inv_irec_x5",
+          0,
+          99,
+          99,
+          2,
+        ],
+      },
+    ],
+  },
+  {
+    call: "batch",
+    statements: [
+      {
+        sql: "UPDATE invitations\n             SET role = ?3, token_hash = ?4, issued_at = ?5, expires_at = ?6, invited_by = ?7\n             WHERE workspace_id = ?1 AND email = ?2 AND accepted_at IS NULL AND revoked_at IS NULL AND EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = ?1 AND user_id = ?7 AND role = 'admin')\n        AND EXISTS (SELECT 1 FROM workspaces WHERE id = ?1 AND closed_at IS NULL)\n        AND NOT EXISTS (SELECT 1 FROM memberships m JOIN users u ON u.id = m.user_id\n    WHERE m.workspace_id = ?1 AND u.email = ?2)\n        AND ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued'\n    AND created_at > ?9) < ?10) AND ((SELECT count(*) FROM workspace_changes\n  WHERE by_kind = 'user' AND by_id = ?7 AND kind = 'invitation_issued' AND created_at > ?9) < ?11) AND ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued' AND created_at > ?9\n    AND json_extract(detail, '$.invitationId') IN\n      (SELECT id FROM invitations WHERE workspace_id = ?1 AND email = ?2)) < ?12)",
+        params: [
+          "wsp_irec_ann",
+          "usr_irec_dan@example.test",
+          "member",
+          "hash_irec_dan",
+          1900000000000,
+          1900604800000,
+          "usr_irec_ann",
+          "inv_irec_dan",
+          0,
+          99,
+          99,
+          99,
+        ],
+      },
+      {
+        sql: "INSERT INTO invitations\n               (id, workspace_id, email, role, token_hash, invited_by, issued_at, expires_at)\n             SELECT ?8, ?1, ?2, ?3, ?4, ?7, ?5, ?6\n             WHERE EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = ?1 AND user_id = ?7 AND role = 'admin')\n        AND EXISTS (SELECT 1 FROM workspaces WHERE id = ?1 AND closed_at IS NULL)\n        AND NOT EXISTS (SELECT 1 FROM memberships m JOIN users u ON u.id = m.user_id\n    WHERE m.workspace_id = ?1 AND u.email = ?2)\n        AND ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued'\n    AND created_at > ?9) < ?10) AND ((SELECT count(*) FROM workspace_changes\n  WHERE by_kind = 'user' AND by_id = ?7 AND kind = 'invitation_issued' AND created_at > ?9) < ?11) AND ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued' AND created_at > ?9\n    AND json_extract(detail, '$.invitationId') IN\n      (SELECT id FROM invitations WHERE workspace_id = ?1 AND email = ?2)) < ?12) AND NOT EXISTS (SELECT id FROM invitations WHERE workspace_id = ?1 AND email = ?2 AND accepted_at IS NULL AND revoked_at IS NULL)",
+        params: [
+          "wsp_irec_ann",
+          "usr_irec_dan@example.test",
+          "member",
+          "hash_irec_dan",
+          1900000000000,
+          1900604800000,
+          "usr_irec_ann",
+          "inv_irec_dan",
+          0,
+          99,
+          99,
+          99,
+        ],
+      },
+      {
+        sql: "INSERT INTO workspace_changes\n         (workspace_id, project_id, id, created_at, kind, detail, by_kind, by_id)\n       SELECT workspace_id, NULL, ?3, ?4, 'invitation_issued', json_object('invitationId', id, 'role', role), 'user', invited_by\n       FROM invitations WHERE workspace_id = ?1 AND token_hash = ?2",
+        params: ["wsp_irec_ann", "hash_irec_dan", "chg_irec_9", 1900000000009],
+      },
+      {
+        sql: "SELECT id, email, role, invited_by, issued_at, expires_at FROM invitations\n             WHERE workspace_id = ?1 AND token_hash = ?2",
+        params: ["wsp_irec_ann", "hash_irec_dan"],
+      },
+      {
+        sql: "SELECT EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = ?1 AND user_id = ?7 AND role = 'admin')\n        AND EXISTS (SELECT 1 FROM workspaces WHERE id = ?1 AND closed_at IS NULL) AS admin, EXISTS (SELECT 1 FROM memberships m JOIN users u ON u.id = m.user_id\n    WHERE m.workspace_id = ?1 AND u.email = ?2) AS member,\n                    ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued'\n    AND created_at > ?9) < ?10) AS workspace_ok, ((SELECT count(*) FROM workspace_changes\n  WHERE by_kind = 'user' AND by_id = ?7 AND kind = 'invitation_issued' AND created_at > ?9) < ?11) AS user_ok,\n                    ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued' AND created_at > ?9\n    AND json_extract(detail, '$.invitationId') IN\n      (SELECT id FROM invitations WHERE workspace_id = ?1 AND email = ?2)) < ?12) AS address_ok",
+        params: [
+          "wsp_irec_ann",
+          "usr_irec_dan@example.test",
+          "member",
+          "hash_irec_dan",
+          1900000000000,
+          1900604800000,
+          "usr_irec_ann",
+          "inv_irec_dan",
+          0,
+          99,
+          99,
+          99,
+        ],
+      },
+    ],
+  },
+  {
+    call: "batch",
+    statements: [
+      {
+        sql: "UPDATE invitations\n             SET role = ?3, token_hash = ?4, issued_at = ?5, expires_at = ?6, invited_by = ?7\n             WHERE workspace_id = ?1 AND email = ?2 AND accepted_at IS NULL AND revoked_at IS NULL AND EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = ?1 AND user_id = ?7 AND role = 'admin')\n        AND EXISTS (SELECT 1 FROM workspaces WHERE id = ?1 AND closed_at IS NULL)\n        AND NOT EXISTS (SELECT 1 FROM memberships m JOIN users u ON u.id = m.user_id\n    WHERE m.workspace_id = ?1 AND u.email = ?2)\n        AND ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued'\n    AND created_at > ?9) < ?10) AND ((SELECT count(*) FROM workspace_changes\n  WHERE by_kind = 'user' AND by_id = ?7 AND kind = 'invitation_issued' AND created_at > ?9) < ?11) AND ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued' AND created_at > ?9\n    AND json_extract(detail, '$.invitationId') IN\n      (SELECT id FROM invitations WHERE workspace_id = ?1 AND email = ?2)) < ?12)",
+        params: [
+          "wsp_irec_ann",
+          "usr_irec_frank@example.test",
+          "member",
+          "hash_irec_frank",
+          1900000000000,
+          1900604800000,
+          "usr_irec_ann",
+          "inv_irec_frank",
+          0,
+          99,
+          99,
+          99,
+        ],
+      },
+      {
+        sql: "INSERT INTO invitations\n               (id, workspace_id, email, role, token_hash, invited_by, issued_at, expires_at)\n             SELECT ?8, ?1, ?2, ?3, ?4, ?7, ?5, ?6\n             WHERE EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = ?1 AND user_id = ?7 AND role = 'admin')\n        AND EXISTS (SELECT 1 FROM workspaces WHERE id = ?1 AND closed_at IS NULL)\n        AND NOT EXISTS (SELECT 1 FROM memberships m JOIN users u ON u.id = m.user_id\n    WHERE m.workspace_id = ?1 AND u.email = ?2)\n        AND ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued'\n    AND created_at > ?9) < ?10) AND ((SELECT count(*) FROM workspace_changes\n  WHERE by_kind = 'user' AND by_id = ?7 AND kind = 'invitation_issued' AND created_at > ?9) < ?11) AND ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued' AND created_at > ?9\n    AND json_extract(detail, '$.invitationId') IN\n      (SELECT id FROM invitations WHERE workspace_id = ?1 AND email = ?2)) < ?12) AND NOT EXISTS (SELECT id FROM invitations WHERE workspace_id = ?1 AND email = ?2 AND accepted_at IS NULL AND revoked_at IS NULL)",
+        params: [
+          "wsp_irec_ann",
+          "usr_irec_frank@example.test",
+          "member",
+          "hash_irec_frank",
+          1900000000000,
+          1900604800000,
+          "usr_irec_ann",
+          "inv_irec_frank",
+          0,
+          99,
+          99,
+          99,
+        ],
+      },
+      {
+        sql: "INSERT INTO workspace_changes\n         (workspace_id, project_id, id, created_at, kind, detail, by_kind, by_id)\n       SELECT workspace_id, NULL, ?3, ?4, 'invitation_issued', json_object('invitationId', id, 'role', role), 'user', invited_by\n       FROM invitations WHERE workspace_id = ?1 AND token_hash = ?2",
+        params: ["wsp_irec_ann", "hash_irec_frank", "chg_irec_10", 1900000000010],
+      },
+      {
+        sql: "SELECT id, email, role, invited_by, issued_at, expires_at FROM invitations\n             WHERE workspace_id = ?1 AND token_hash = ?2",
+        params: ["wsp_irec_ann", "hash_irec_frank"],
+      },
+      {
+        sql: "SELECT EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = ?1 AND user_id = ?7 AND role = 'admin')\n        AND EXISTS (SELECT 1 FROM workspaces WHERE id = ?1 AND closed_at IS NULL) AS admin, EXISTS (SELECT 1 FROM memberships m JOIN users u ON u.id = m.user_id\n    WHERE m.workspace_id = ?1 AND u.email = ?2) AS member,\n                    ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued'\n    AND created_at > ?9) < ?10) AS workspace_ok, ((SELECT count(*) FROM workspace_changes\n  WHERE by_kind = 'user' AND by_id = ?7 AND kind = 'invitation_issued' AND created_at > ?9) < ?11) AS user_ok,\n                    ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued' AND created_at > ?9\n    AND json_extract(detail, '$.invitationId') IN\n      (SELECT id FROM invitations WHERE workspace_id = ?1 AND email = ?2)) < ?12) AS address_ok",
+        params: [
+          "wsp_irec_ann",
+          "usr_irec_frank@example.test",
+          "member",
+          "hash_irec_frank",
+          1900000000000,
+          1900604800000,
+          "usr_irec_ann",
+          "inv_irec_frank",
+          0,
+          99,
+          99,
+          99,
+        ],
+      },
+    ],
+  },
+  {
+    call: "batch",
+    statements: [
+      {
+        sql: "UPDATE invitations\n             SET role = ?3, token_hash = ?4, issued_at = ?5, expires_at = ?6, invited_by = ?7\n             WHERE workspace_id = ?1 AND email = ?2 AND accepted_at IS NULL AND revoked_at IS NULL AND EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = ?1 AND user_id = ?7 AND role = 'admin')\n        AND EXISTS (SELECT 1 FROM workspaces WHERE id = ?1 AND closed_at IS NULL)\n        AND NOT EXISTS (SELECT 1 FROM memberships m JOIN users u ON u.id = m.user_id\n    WHERE m.workspace_id = ?1 AND u.email = ?2)\n        AND ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued'\n    AND created_at > ?9) < ?10) AND ((SELECT count(*) FROM workspace_changes\n  WHERE by_kind = 'user' AND by_id = ?7 AND kind = 'invitation_issued' AND created_at > ?9) < ?11) AND ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued' AND created_at > ?9\n    AND json_extract(detail, '$.invitationId') IN\n      (SELECT id FROM invitations WHERE workspace_id = ?1 AND email = ?2)) < ?12)",
+        params: [
+          "wsp_irec_ann",
+          "usr_irec_gina@example.test",
+          "member",
+          "hash_irec_gina",
+          0,
+          604800000,
+          "usr_irec_ann",
+          "inv_irec_gina",
+          0,
+          99,
+          99,
+          99,
+        ],
+      },
+      {
+        sql: "INSERT INTO invitations\n               (id, workspace_id, email, role, token_hash, invited_by, issued_at, expires_at)\n             SELECT ?8, ?1, ?2, ?3, ?4, ?7, ?5, ?6\n             WHERE EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = ?1 AND user_id = ?7 AND role = 'admin')\n        AND EXISTS (SELECT 1 FROM workspaces WHERE id = ?1 AND closed_at IS NULL)\n        AND NOT EXISTS (SELECT 1 FROM memberships m JOIN users u ON u.id = m.user_id\n    WHERE m.workspace_id = ?1 AND u.email = ?2)\n        AND ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued'\n    AND created_at > ?9) < ?10) AND ((SELECT count(*) FROM workspace_changes\n  WHERE by_kind = 'user' AND by_id = ?7 AND kind = 'invitation_issued' AND created_at > ?9) < ?11) AND ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued' AND created_at > ?9\n    AND json_extract(detail, '$.invitationId') IN\n      (SELECT id FROM invitations WHERE workspace_id = ?1 AND email = ?2)) < ?12) AND NOT EXISTS (SELECT id FROM invitations WHERE workspace_id = ?1 AND email = ?2 AND accepted_at IS NULL AND revoked_at IS NULL)",
+        params: [
+          "wsp_irec_ann",
+          "usr_irec_gina@example.test",
+          "member",
+          "hash_irec_gina",
+          0,
+          604800000,
+          "usr_irec_ann",
+          "inv_irec_gina",
+          0,
+          99,
+          99,
+          99,
+        ],
+      },
+      {
+        sql: "INSERT INTO workspace_changes\n         (workspace_id, project_id, id, created_at, kind, detail, by_kind, by_id)\n       SELECT workspace_id, NULL, ?3, ?4, 'invitation_issued', json_object('invitationId', id, 'role', role), 'user', invited_by\n       FROM invitations WHERE workspace_id = ?1 AND token_hash = ?2",
+        params: ["wsp_irec_ann", "hash_irec_gina", "chg_irec_11", 1900000000011],
+      },
+      {
+        sql: "SELECT id, email, role, invited_by, issued_at, expires_at FROM invitations\n             WHERE workspace_id = ?1 AND token_hash = ?2",
+        params: ["wsp_irec_ann", "hash_irec_gina"],
+      },
+      {
+        sql: "SELECT EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = ?1 AND user_id = ?7 AND role = 'admin')\n        AND EXISTS (SELECT 1 FROM workspaces WHERE id = ?1 AND closed_at IS NULL) AS admin, EXISTS (SELECT 1 FROM memberships m JOIN users u ON u.id = m.user_id\n    WHERE m.workspace_id = ?1 AND u.email = ?2) AS member,\n                    ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued'\n    AND created_at > ?9) < ?10) AS workspace_ok, ((SELECT count(*) FROM workspace_changes\n  WHERE by_kind = 'user' AND by_id = ?7 AND kind = 'invitation_issued' AND created_at > ?9) < ?11) AS user_ok,\n                    ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued' AND created_at > ?9\n    AND json_extract(detail, '$.invitationId') IN\n      (SELECT id FROM invitations WHERE workspace_id = ?1 AND email = ?2)) < ?12) AS address_ok",
+        params: [
+          "wsp_irec_ann",
+          "usr_irec_gina@example.test",
+          "member",
+          "hash_irec_gina",
+          0,
+          604800000,
+          "usr_irec_ann",
+          "inv_irec_gina",
+          0,
+          99,
+          99,
+          99,
+        ],
+      },
+    ],
+  },
+  {
+    call: "batch",
+    statements: [
+      {
+        sql: "UPDATE invitations\n             SET role = ?3, token_hash = ?4, issued_at = ?5, expires_at = ?6, invited_by = ?7\n             WHERE workspace_id = ?1 AND email = ?2 AND accepted_at IS NULL AND revoked_at IS NULL AND EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = ?1 AND user_id = ?7 AND role = 'admin')\n        AND EXISTS (SELECT 1 FROM workspaces WHERE id = ?1 AND closed_at IS NULL)\n        AND NOT EXISTS (SELECT 1 FROM memberships m JOIN users u ON u.id = m.user_id\n    WHERE m.workspace_id = ?1 AND u.email = ?2)\n        AND ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued'\n    AND created_at > ?9) < ?10) AND ((SELECT count(*) FROM workspace_changes\n  WHERE by_kind = 'user' AND by_id = ?7 AND kind = 'invitation_issued' AND created_at > ?9) < ?11) AND ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued' AND created_at > ?9\n    AND json_extract(detail, '$.invitationId') IN\n      (SELECT id FROM invitations WHERE workspace_id = ?1 AND email = ?2)) < ?12)",
+        params: [
+          "wsp_irec_ann",
+          "usr_irec_hank@example.test",
+          "admin",
+          "hash_irec_hank",
+          1900000000000,
+          1900604800000,
+          "usr_irec_ann",
+          "inv_irec_hank",
+          0,
+          99,
+          99,
+          99,
+        ],
+      },
+      {
+        sql: "INSERT INTO invitations\n               (id, workspace_id, email, role, token_hash, invited_by, issued_at, expires_at)\n             SELECT ?8, ?1, ?2, ?3, ?4, ?7, ?5, ?6\n             WHERE EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = ?1 AND user_id = ?7 AND role = 'admin')\n        AND EXISTS (SELECT 1 FROM workspaces WHERE id = ?1 AND closed_at IS NULL)\n        AND NOT EXISTS (SELECT 1 FROM memberships m JOIN users u ON u.id = m.user_id\n    WHERE m.workspace_id = ?1 AND u.email = ?2)\n        AND ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued'\n    AND created_at > ?9) < ?10) AND ((SELECT count(*) FROM workspace_changes\n  WHERE by_kind = 'user' AND by_id = ?7 AND kind = 'invitation_issued' AND created_at > ?9) < ?11) AND ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued' AND created_at > ?9\n    AND json_extract(detail, '$.invitationId') IN\n      (SELECT id FROM invitations WHERE workspace_id = ?1 AND email = ?2)) < ?12) AND NOT EXISTS (SELECT id FROM invitations WHERE workspace_id = ?1 AND email = ?2 AND accepted_at IS NULL AND revoked_at IS NULL)",
+        params: [
+          "wsp_irec_ann",
+          "usr_irec_hank@example.test",
+          "admin",
+          "hash_irec_hank",
+          1900000000000,
+          1900604800000,
+          "usr_irec_ann",
+          "inv_irec_hank",
+          0,
+          99,
+          99,
+          99,
+        ],
+      },
+      {
+        sql: "INSERT INTO workspace_changes\n         (workspace_id, project_id, id, created_at, kind, detail, by_kind, by_id)\n       SELECT workspace_id, NULL, ?3, ?4, 'invitation_issued', json_object('invitationId', id, 'role', role), 'user', invited_by\n       FROM invitations WHERE workspace_id = ?1 AND token_hash = ?2",
+        params: ["wsp_irec_ann", "hash_irec_hank", "chg_irec_12", 1900000000012],
+      },
+      {
+        sql: "SELECT id, email, role, invited_by, issued_at, expires_at FROM invitations\n             WHERE workspace_id = ?1 AND token_hash = ?2",
+        params: ["wsp_irec_ann", "hash_irec_hank"],
+      },
+      {
+        sql: "SELECT EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = ?1 AND user_id = ?7 AND role = 'admin')\n        AND EXISTS (SELECT 1 FROM workspaces WHERE id = ?1 AND closed_at IS NULL) AS admin, EXISTS (SELECT 1 FROM memberships m JOIN users u ON u.id = m.user_id\n    WHERE m.workspace_id = ?1 AND u.email = ?2) AS member,\n                    ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued'\n    AND created_at > ?9) < ?10) AS workspace_ok, ((SELECT count(*) FROM workspace_changes\n  WHERE by_kind = 'user' AND by_id = ?7 AND kind = 'invitation_issued' AND created_at > ?9) < ?11) AS user_ok,\n                    ((SELECT count(*) FROM workspace_changes\n  WHERE workspace_id = ?1 AND project_id IS NULL AND kind = 'invitation_issued' AND created_at > ?9\n    AND json_extract(detail, '$.invitationId') IN\n      (SELECT id FROM invitations WHERE workspace_id = ?1 AND email = ?2)) < ?12) AS address_ok",
+        params: [
+          "wsp_irec_ann",
+          "usr_irec_hank@example.test",
+          "admin",
+          "hash_irec_hank",
+          1900000000000,
+          1900604800000,
+          "usr_irec_ann",
+          "inv_irec_hank",
+          0,
+          99,
+          99,
+          99,
+        ],
+      },
+    ],
+  },
+  {
+    call: "all",
+    statements: [
+      {
+        sql: "SELECT id, email, role, invited_by, issued_at, expires_at FROM invitations\n           WHERE workspace_id = ? AND accepted_at IS NULL AND revoked_at IS NULL ORDER BY issued_at, id",
+        params: ["wsp_irec_ann"],
+      },
+    ],
+  },
+  {
+    call: "batch",
+    statements: [
+      {
+        sql: "INSERT INTO workspace_changes\n         (workspace_id, project_id, id, created_at, kind, detail, by_kind, by_id)\n       SELECT ?1, NULL, ?5, ?6, 'invitation_revoked', json_object('invitationId', id), 'user', ?4\n       FROM invitations WHERE id = ?2 AND workspace_id = ?1 AND accepted_at IS NULL AND revoked_at IS NULL AND EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = ?1 AND user_id = ?4 AND role = 'admin')",
+        params: [
+          "wsp_irec_ann",
+          "inv_irec_frank",
+          1900000000013,
+          "usr_irec_carl",
+          "chg_irec_13",
+          1900000000013,
+        ],
+      },
+      {
+        sql: "UPDATE invitations SET revoked_at = ?3 WHERE id = ?2 AND workspace_id = ?1 AND accepted_at IS NULL AND revoked_at IS NULL AND EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = ?1 AND user_id = ?4 AND role = 'admin')",
+        params: ["wsp_irec_ann", "inv_irec_frank", 1900000000013, "usr_irec_carl"],
+      },
+      {
+        sql: "SELECT EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = ?1 AND user_id = ?2 AND role = 'admin') AS admin",
+        params: ["wsp_irec_ann", "usr_irec_carl"],
+      },
+    ],
+  },
+  {
+    call: "batch",
+    statements: [
+      {
+        sql: "INSERT INTO workspace_changes\n         (workspace_id, project_id, id, created_at, kind, detail, by_kind, by_id)\n       SELECT ?1, NULL, ?5, ?6, 'invitation_revoked', json_object('invitationId', id), 'user', ?4\n       FROM invitations WHERE id = ?2 AND workspace_id = ?1 AND accepted_at IS NULL AND revoked_at IS NULL AND EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = ?1 AND user_id = ?4 AND role = 'admin')",
+        params: [
+          "wsp_irec_ann",
+          "inv_irec_none",
+          1900000000014,
+          "usr_irec_ann",
+          "chg_irec_14",
+          1900000000014,
+        ],
+      },
+      {
+        sql: "UPDATE invitations SET revoked_at = ?3 WHERE id = ?2 AND workspace_id = ?1 AND accepted_at IS NULL AND revoked_at IS NULL AND EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = ?1 AND user_id = ?4 AND role = 'admin')",
+        params: ["wsp_irec_ann", "inv_irec_none", 1900000000014, "usr_irec_ann"],
+      },
+      {
+        sql: "SELECT EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = ?1 AND user_id = ?2 AND role = 'admin') AS admin",
+        params: ["wsp_irec_ann", "usr_irec_ann"],
+      },
+    ],
+  },
+  {
+    call: "batch",
+    statements: [
+      {
+        sql: "INSERT INTO workspace_changes\n         (workspace_id, project_id, id, created_at, kind, detail, by_kind, by_id)\n       SELECT ?1, NULL, ?5, ?6, 'invitation_revoked', json_object('invitationId', id), 'user', ?4\n       FROM invitations WHERE id = ?2 AND workspace_id = ?1 AND accepted_at IS NULL AND revoked_at IS NULL AND EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = ?1 AND user_id = ?4 AND role = 'admin')",
+        params: [
+          "wsp_irec_ann",
+          "inv_irec_frank",
+          1900000000015,
+          "usr_irec_ann",
+          "chg_irec_15",
+          1900000000015,
+        ],
+      },
+      {
+        sql: "UPDATE invitations SET revoked_at = ?3 WHERE id = ?2 AND workspace_id = ?1 AND accepted_at IS NULL AND revoked_at IS NULL AND EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = ?1 AND user_id = ?4 AND role = 'admin')",
+        params: ["wsp_irec_ann", "inv_irec_frank", 1900000000015, "usr_irec_ann"],
+      },
+      {
+        sql: "SELECT EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = ?1 AND user_id = ?2 AND role = 'admin') AS admin",
+        params: ["wsp_irec_ann", "usr_irec_ann"],
+      },
+    ],
+  },
+  {
+    call: "batch",
+    statements: [
+      {
+        sql: "INSERT INTO workspace_changes\n         (workspace_id, project_id, id, created_at, kind, detail, by_kind, by_id)\n       SELECT ?1, NULL, ?5, ?6, 'invitation_revoked', json_object('invitationId', id), 'user', ?4\n       FROM invitations WHERE id = ?2 AND workspace_id = ?1 AND accepted_at IS NULL AND revoked_at IS NULL AND EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = ?1 AND user_id = ?4 AND role = 'admin')",
+        params: [
+          "wsp_irec_ann",
+          "inv_irec_frank",
+          1900000000016,
+          "usr_irec_ann",
+          "chg_irec_16",
+          1900000000016,
+        ],
+      },
+      {
+        sql: "UPDATE invitations SET revoked_at = ?3 WHERE id = ?2 AND workspace_id = ?1 AND accepted_at IS NULL AND revoked_at IS NULL AND EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = ?1 AND user_id = ?4 AND role = 'admin')",
+        params: ["wsp_irec_ann", "inv_irec_frank", 1900000000016, "usr_irec_ann"],
+      },
+      {
+        sql: "SELECT EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = ?1 AND user_id = ?2 AND role = 'admin') AS admin",
+        params: ["wsp_irec_ann", "usr_irec_ann"],
+      },
+    ],
+  },
+  {
+    call: "first",
+    statements: [
+      {
+        sql: "SELECT i.id, i.workspace_id, i.email, i.expires_at, i.accepted_at, i.revoked_at,\n                    w.closed_at IS NOT NULL AS closed,\n                    (EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = i.workspace_id AND user_id = i.invited_by AND role = 'admin')\n          AND (?3 IS NULL OR EXISTS (SELECT 1 FROM users\n            WHERE id = i.invited_by AND email_verified = 1\n              AND email IN (SELECT value FROM json_each(?3))))) AS inviter_admin,\n                    (SELECT email FROM users WHERE id = ?2 AND email_verified = 1) AS actor_email,\n                    (SELECT role FROM memberships\n                     WHERE workspace_id = i.workspace_id AND user_id = ?2) AS actor_role\n             FROM invitations i JOIN workspaces w ON w.id = i.workspace_id\n             WHERE i.token_hash = ?1",
+        params: ["hash_irec_none", "usr_irec_bob", null],
+      },
+    ],
+  },
+  {
+    call: "first",
+    statements: [
+      {
+        sql: "SELECT i.id, i.workspace_id, i.email, i.expires_at, i.accepted_at, i.revoked_at,\n                    w.closed_at IS NOT NULL AS closed,\n                    (EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = i.workspace_id AND user_id = i.invited_by AND role = 'admin')\n          AND (?3 IS NULL OR EXISTS (SELECT 1 FROM users\n            WHERE id = i.invited_by AND email_verified = 1\n              AND email IN (SELECT value FROM json_each(?3))))) AS inviter_admin,\n                    (SELECT email FROM users WHERE id = ?2 AND email_verified = 1) AS actor_email,\n                    (SELECT role FROM memberships\n                     WHERE workspace_id = i.workspace_id AND user_id = ?2) AS actor_role\n             FROM invitations i JOIN workspaces w ON w.id = i.workspace_id\n             WHERE i.token_hash = ?1",
+        params: ["hash_irec_bob2", "usr_irec_carl", null],
+      },
+    ],
+  },
+  {
+    call: "first",
+    statements: [
+      {
+        sql: "SELECT i.id, i.workspace_id, i.email, i.expires_at, i.accepted_at, i.revoked_at,\n                    w.closed_at IS NOT NULL AS closed,\n                    (EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = i.workspace_id AND user_id = i.invited_by AND role = 'admin')\n          AND (?3 IS NULL OR EXISTS (SELECT 1 FROM users\n            WHERE id = i.invited_by AND email_verified = 1\n              AND email IN (SELECT value FROM json_each(?3))))) AS inviter_admin,\n                    (SELECT email FROM users WHERE id = ?2 AND email_verified = 1) AS actor_email,\n                    (SELECT role FROM memberships\n                     WHERE workspace_id = i.workspace_id AND user_id = ?2) AS actor_role\n             FROM invitations i JOIN workspaces w ON w.id = i.workspace_id\n             WHERE i.token_hash = ?1",
+        params: ["hash_irec_dan", "usr_irec_dan", null],
+      },
+    ],
+  },
+  {
+    call: "first",
+    statements: [
+      {
+        sql: "SELECT i.id, i.workspace_id, i.email, i.expires_at, i.accepted_at, i.revoked_at,\n                    w.closed_at IS NOT NULL AS closed,\n                    (EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = i.workspace_id AND user_id = i.invited_by AND role = 'admin')\n          AND (?3 IS NULL OR EXISTS (SELECT 1 FROM users\n            WHERE id = i.invited_by AND email_verified = 1\n              AND email IN (SELECT value FROM json_each(?3))))) AS inviter_admin,\n                    (SELECT email FROM users WHERE id = ?2 AND email_verified = 1) AS actor_email,\n                    (SELECT role FROM memberships\n                     WHERE workspace_id = i.workspace_id AND user_id = ?2) AS actor_role\n             FROM invitations i JOIN workspaces w ON w.id = i.workspace_id\n             WHERE i.token_hash = ?1",
+        params: ["hash_irec_frank", "usr_irec_frank", null],
+      },
+    ],
+  },
+  {
+    call: "first",
+    statements: [
+      {
+        sql: "SELECT i.id, i.workspace_id, i.email, i.expires_at, i.accepted_at, i.revoked_at,\n                    w.closed_at IS NOT NULL AS closed,\n                    (EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = i.workspace_id AND user_id = i.invited_by AND role = 'admin')\n          AND (?3 IS NULL OR EXISTS (SELECT 1 FROM users\n            WHERE id = i.invited_by AND email_verified = 1\n              AND email IN (SELECT value FROM json_each(?3))))) AS inviter_admin,\n                    (SELECT email FROM users WHERE id = ?2 AND email_verified = 1) AS actor_email,\n                    (SELECT role FROM memberships\n                     WHERE workspace_id = i.workspace_id AND user_id = ?2) AS actor_role\n             FROM invitations i JOIN workspaces w ON w.id = i.workspace_id\n             WHERE i.token_hash = ?1",
+        params: ["hash_irec_gina", "usr_irec_gina", null],
+      },
+    ],
+  },
+  {
+    call: "first",
+    statements: [
+      {
+        sql: "SELECT i.id, i.workspace_id, i.email, i.expires_at, i.accepted_at, i.revoked_at,\n                    w.closed_at IS NOT NULL AS closed,\n                    (EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = i.workspace_id AND user_id = i.invited_by AND role = 'admin')\n          AND (?3 IS NULL OR EXISTS (SELECT 1 FROM users\n            WHERE id = i.invited_by AND email_verified = 1\n              AND email IN (SELECT value FROM json_each(?3))))) AS inviter_admin,\n                    (SELECT email FROM users WHERE id = ?2 AND email_verified = 1) AS actor_email,\n                    (SELECT role FROM memberships\n                     WHERE workspace_id = i.workspace_id AND user_id = ?2) AS actor_role\n             FROM invitations i JOIN workspaces w ON w.id = i.workspace_id\n             WHERE i.token_hash = ?1",
+        params: ["hash_irec_bob2", "usr_irec_bob", '["other@x.test"]'],
+      },
+    ],
+  },
+  {
+    call: "first",
+    statements: [
+      {
+        sql: "SELECT EXISTS (\n             SELECT 1 FROM invitations i\n             JOIN workspaces w ON w.id = i.workspace_id AND w.closed_at IS NULL\n             JOIN users inviter ON inviter.id = i.invited_by AND inviter.email_verified = 1\n             WHERE i.email = ?1 AND i.accepted_at IS NULL AND i.revoked_at IS NULL\n               AND i.expires_at > ?3\n               AND inviter.email IN (SELECT value FROM json_each(?2))\n               AND EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = i.workspace_id AND user_id = i.invited_by AND role = 'admin')\n           ) OR EXISTS (\n             -- Only a membership an invitation's accept let in, while a listed admin remains.\n             SELECT 1 FROM invitations i\n             JOIN workspaces w ON w.id = i.workspace_id AND w.closed_at IS NULL\n             WHERE i.email = ?1 AND i.accepted_at IS NOT NULL AND i.accepted_while_unlisted = 1\n               AND EXISTS (SELECT 1 FROM memberships m JOIN users u ON u.id = m.user_id\n                 WHERE m.workspace_id = i.workspace_id AND u.email = ?1 AND u.email_verified = 1)\n               AND EXISTS (\n                 SELECT 1 FROM memberships m JOIN users a ON a.id = m.user_id\n                 WHERE m.workspace_id = i.workspace_id AND m.role = 'admin'\n                   AND a.email_verified = 1 AND a.email IN (SELECT value FROM json_each(?2)))\n           ) AS admitted",
+        params: ["usr_irec_bob@example.test", '["usr_irec_ann@example.test"]', 1900000000023],
+      },
+    ],
+  },
+  {
+    call: "first",
+    statements: [
+      {
+        sql: "SELECT i.id, i.workspace_id, i.email, i.expires_at, i.accepted_at, i.revoked_at,\n                    w.closed_at IS NOT NULL AS closed,\n                    (EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = i.workspace_id AND user_id = i.invited_by AND role = 'admin')\n          AND (?3 IS NULL OR EXISTS (SELECT 1 FROM users\n            WHERE id = i.invited_by AND email_verified = 1\n              AND email IN (SELECT value FROM json_each(?3))))) AS inviter_admin,\n                    (SELECT email FROM users WHERE id = ?2 AND email_verified = 1) AS actor_email,\n                    (SELECT role FROM memberships\n                     WHERE workspace_id = i.workspace_id AND user_id = ?2) AS actor_role\n             FROM invitations i JOIN workspaces w ON w.id = i.workspace_id\n             WHERE i.token_hash = ?1",
+        params: ["hash_irec_bob2", "usr_irec_bob", '["usr_irec_ann@example.test"]'],
+      },
+    ],
+  },
+  {
+    call: "batch",
+    statements: [
+      {
+        sql: "INSERT INTO workspace_changes\n         (workspace_id, project_id, id, created_at, kind, detail, by_kind, by_id)\n       SELECT workspace_id, NULL, ?5, ?6, 'invitation_accepted', json_object('invitationId', id, 'userId', ?2, 'role', COALESCE(\n                (SELECT role FROM memberships\n                 WHERE workspace_id = invitations.workspace_id AND user_id = ?2), role)), 'user', ?2\n       FROM invitations WHERE token_hash = ?1 AND accepted_at IS NULL AND revoked_at IS NULL AND expires_at > ?3\n          AND email = (SELECT email FROM users WHERE id = ?2 AND email_verified = 1)\n          AND EXISTS (SELECT 1 FROM workspaces\n                      WHERE id = invitations.workspace_id AND closed_at IS NULL)\n          AND (EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = invitations.workspace_id AND user_id = invitations.invited_by AND role = 'admin')\n          AND (?4 IS NULL OR EXISTS (SELECT 1 FROM users\n            WHERE id = invitations.invited_by AND email_verified = 1\n              AND email IN (SELECT value FROM json_each(?4)))))",
+        params: [
+          "hash_irec_bob2",
+          "usr_irec_bob",
+          1900000000024,
+          '["usr_irec_ann@example.test"]',
+          "chg_irec_24",
+          1900000000024,
+        ],
+      },
+      {
+        sql: "UPDATE invitations SET accepted_while_unlisted = (?4 IS NOT NULL\n                 AND email NOT IN (SELECT value FROM json_each(?4))\n                 AND NOT EXISTS (SELECT 1 FROM memberships\n                   WHERE workspace_id = invitations.workspace_id AND user_id = ?2))\n               WHERE token_hash = ?1 AND accepted_at IS NULL AND revoked_at IS NULL AND expires_at > ?3\n          AND email = (SELECT email FROM users WHERE id = ?2 AND email_verified = 1)\n          AND EXISTS (SELECT 1 FROM workspaces\n                      WHERE id = invitations.workspace_id AND closed_at IS NULL)\n          AND (EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = invitations.workspace_id AND user_id = invitations.invited_by AND role = 'admin')\n          AND (?4 IS NULL OR EXISTS (SELECT 1 FROM users\n            WHERE id = invitations.invited_by AND email_verified = 1\n              AND email IN (SELECT value FROM json_each(?4)))))",
+        params: ["hash_irec_bob2", "usr_irec_bob", 1900000000024, '["usr_irec_ann@example.test"]'],
+      },
+      {
+        sql: "INSERT INTO memberships (workspace_id, user_id, role, created_at)\n               SELECT workspace_id, ?2, role, ?3 FROM invitations WHERE token_hash = ?1 AND accepted_at IS NULL AND revoked_at IS NULL AND expires_at > ?3\n          AND email = (SELECT email FROM users WHERE id = ?2 AND email_verified = 1)\n          AND EXISTS (SELECT 1 FROM workspaces\n                      WHERE id = invitations.workspace_id AND closed_at IS NULL)\n          AND (EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = invitations.workspace_id AND user_id = invitations.invited_by AND role = 'admin')\n          AND (?4 IS NULL OR EXISTS (SELECT 1 FROM users\n            WHERE id = invitations.invited_by AND email_verified = 1\n              AND email IN (SELECT value FROM json_each(?4)))))\n               ON CONFLICT (workspace_id, user_id) DO NOTHING",
+        params: ["hash_irec_bob2", "usr_irec_bob", 1900000000024, '["usr_irec_ann@example.test"]'],
+      },
+      {
+        sql: "UPDATE invitations SET accepted_at = ?3 WHERE token_hash = ?1 AND accepted_at IS NULL AND revoked_at IS NULL AND expires_at > ?3\n          AND email = (SELECT email FROM users WHERE id = ?2 AND email_verified = 1)\n          AND EXISTS (SELECT 1 FROM workspaces\n                      WHERE id = invitations.workspace_id AND closed_at IS NULL)\n          AND (EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = invitations.workspace_id AND user_id = invitations.invited_by AND role = 'admin')\n          AND (?4 IS NULL OR EXISTS (SELECT 1 FROM users\n            WHERE id = invitations.invited_by AND email_verified = 1\n              AND email IN (SELECT value FROM json_each(?4)))))",
+        params: ["hash_irec_bob2", "usr_irec_bob", 1900000000024, '["usr_irec_ann@example.test"]'],
+      },
+      {
+        sql: "SELECT w.id, w.name, w.created_at, w.send_approval_required, m.role\n  FROM workspaces w JOIN memberships m ON m.workspace_id = w.id AND m.user_id = ?2\n  WHERE w.id = (SELECT workspace_id FROM invitations WHERE token_hash = ?1)",
+        params: ["hash_irec_bob2", "usr_irec_bob"],
+      },
+    ],
+  },
+  {
+    call: "first",
+    statements: [
+      {
+        sql: "SELECT i.id, i.workspace_id, i.email, i.expires_at, i.accepted_at, i.revoked_at,\n                    w.closed_at IS NOT NULL AS closed,\n                    (EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = i.workspace_id AND user_id = i.invited_by AND role = 'admin')\n          AND (?3 IS NULL OR EXISTS (SELECT 1 FROM users\n            WHERE id = i.invited_by AND email_verified = 1\n              AND email IN (SELECT value FROM json_each(?3))))) AS inviter_admin,\n                    (SELECT email FROM users WHERE id = ?2 AND email_verified = 1) AS actor_email,\n                    (SELECT role FROM memberships\n                     WHERE workspace_id = i.workspace_id AND user_id = ?2) AS actor_role\n             FROM invitations i JOIN workspaces w ON w.id = i.workspace_id\n             WHERE i.token_hash = ?1",
+        params: ["hash_irec_bob2", "usr_irec_bob", '["usr_irec_ann@example.test"]'],
+      },
+    ],
+  },
+  {
+    call: "first",
+    statements: [
+      {
+        sql: "SELECT w.id, w.name, w.created_at, w.send_approval_required, m.role\n  FROM workspaces w JOIN memberships m ON m.workspace_id = w.id AND m.user_id = ?2\n  WHERE w.id = (SELECT workspace_id FROM invitations WHERE token_hash = ?1)",
+        params: ["hash_irec_bob2", "usr_irec_bob"],
+      },
+    ],
+  },
+  {
+    call: "first",
+    statements: [
+      {
+        sql: "SELECT EXISTS (\n             SELECT 1 FROM invitations i\n             JOIN workspaces w ON w.id = i.workspace_id AND w.closed_at IS NULL\n             JOIN users inviter ON inviter.id = i.invited_by AND inviter.email_verified = 1\n             WHERE i.email = ?1 AND i.accepted_at IS NULL AND i.revoked_at IS NULL\n               AND i.expires_at > ?3\n               AND inviter.email IN (SELECT value FROM json_each(?2))\n               AND EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = i.workspace_id AND user_id = i.invited_by AND role = 'admin')\n           ) OR EXISTS (\n             -- Only a membership an invitation's accept let in, while a listed admin remains.\n             SELECT 1 FROM invitations i\n             JOIN workspaces w ON w.id = i.workspace_id AND w.closed_at IS NULL\n             WHERE i.email = ?1 AND i.accepted_at IS NOT NULL AND i.accepted_while_unlisted = 1\n               AND EXISTS (SELECT 1 FROM memberships m JOIN users u ON u.id = m.user_id\n                 WHERE m.workspace_id = i.workspace_id AND u.email = ?1 AND u.email_verified = 1)\n               AND EXISTS (\n                 SELECT 1 FROM memberships m JOIN users a ON a.id = m.user_id\n                 WHERE m.workspace_id = i.workspace_id AND m.role = 'admin'\n                   AND a.email_verified = 1 AND a.email IN (SELECT value FROM json_each(?2)))\n           ) AS admitted",
+        params: ["usr_irec_bob@example.test", '["usr_irec_ann@example.test"]', 1900000000026],
+      },
+    ],
+  },
+  {
+    call: "first",
+    statements: [
+      {
+        sql: "SELECT EXISTS (\n             SELECT 1 FROM invitations i\n             JOIN workspaces w ON w.id = i.workspace_id AND w.closed_at IS NULL\n             JOIN users inviter ON inviter.id = i.invited_by AND inviter.email_verified = 1\n             WHERE i.email = ?1 AND i.accepted_at IS NULL AND i.revoked_at IS NULL\n               AND i.expires_at > ?3\n               AND inviter.email IN (SELECT value FROM json_each(?2))\n               AND EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = i.workspace_id AND user_id = i.invited_by AND role = 'admin')\n           ) OR EXISTS (\n             -- Only a membership an invitation's accept let in, while a listed admin remains.\n             SELECT 1 FROM invitations i\n             JOIN workspaces w ON w.id = i.workspace_id AND w.closed_at IS NULL\n             WHERE i.email = ?1 AND i.accepted_at IS NOT NULL AND i.accepted_while_unlisted = 1\n               AND EXISTS (SELECT 1 FROM memberships m JOIN users u ON u.id = m.user_id\n                 WHERE m.workspace_id = i.workspace_id AND u.email = ?1 AND u.email_verified = 1)\n               AND EXISTS (\n                 SELECT 1 FROM memberships m JOIN users a ON a.id = m.user_id\n                 WHERE m.workspace_id = i.workspace_id AND m.role = 'admin'\n                   AND a.email_verified = 1 AND a.email IN (SELECT value FROM json_each(?2)))\n           ) AS admitted",
+        params: ["usr_irec_dan@example.test", '["usr_irec_ann@example.test"]', 1900000000027],
+      },
+    ],
+  },
+  {
+    call: "first",
+    statements: [
+      {
+        sql: "SELECT EXISTS (\n             SELECT 1 FROM invitations i\n             JOIN workspaces w ON w.id = i.workspace_id AND w.closed_at IS NULL\n             JOIN users inviter ON inviter.id = i.invited_by AND inviter.email_verified = 1\n             WHERE i.email = ?1 AND i.accepted_at IS NULL AND i.revoked_at IS NULL\n               AND i.expires_at > ?3\n               AND inviter.email IN (SELECT value FROM json_each(?2))\n               AND EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = i.workspace_id AND user_id = i.invited_by AND role = 'admin')\n           ) OR EXISTS (\n             -- Only a membership an invitation's accept let in, while a listed admin remains.\n             SELECT 1 FROM invitations i\n             JOIN workspaces w ON w.id = i.workspace_id AND w.closed_at IS NULL\n             WHERE i.email = ?1 AND i.accepted_at IS NOT NULL AND i.accepted_while_unlisted = 1\n               AND EXISTS (SELECT 1 FROM memberships m JOIN users u ON u.id = m.user_id\n                 WHERE m.workspace_id = i.workspace_id AND u.email = ?1 AND u.email_verified = 1)\n               AND EXISTS (\n                 SELECT 1 FROM memberships m JOIN users a ON a.id = m.user_id\n                 WHERE m.workspace_id = i.workspace_id AND m.role = 'admin'\n                   AND a.email_verified = 1 AND a.email IN (SELECT value FROM json_each(?2)))\n           ) AS admitted",
+        params: ["usr_irec_none@example.test", '["usr_irec_ann@example.test"]', 1900000000028],
+      },
+    ],
+  },
+  {
+    call: "first",
+    statements: [
+      {
+        sql: "SELECT i.id, i.workspace_id, i.email, i.expires_at, i.accepted_at, i.revoked_at,\n                    w.closed_at IS NOT NULL AS closed,\n                    (EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = i.workspace_id AND user_id = i.invited_by AND role = 'admin')\n          AND (?3 IS NULL OR EXISTS (SELECT 1 FROM users\n            WHERE id = i.invited_by AND email_verified = 1\n              AND email IN (SELECT value FROM json_each(?3))))) AS inviter_admin,\n                    (SELECT email FROM users WHERE id = ?2 AND email_verified = 1) AS actor_email,\n                    (SELECT role FROM memberships\n                     WHERE workspace_id = i.workspace_id AND user_id = ?2) AS actor_role\n             FROM invitations i JOIN workspaces w ON w.id = i.workspace_id\n             WHERE i.token_hash = ?1",
+        params: ["hash_irec_hank", "usr_irec_hank", null],
+      },
+    ],
+  },
+  {
+    call: "batch",
+    statements: [
+      {
+        sql: "INSERT INTO workspace_changes\n         (workspace_id, project_id, id, created_at, kind, detail, by_kind, by_id)\n       SELECT workspace_id, NULL, ?5, ?6, 'invitation_accepted', json_object('invitationId', id, 'userId', ?2, 'role', COALESCE(\n                (SELECT role FROM memberships\n                 WHERE workspace_id = invitations.workspace_id AND user_id = ?2), role)), 'user', ?2\n       FROM invitations WHERE token_hash = ?1 AND accepted_at IS NULL AND revoked_at IS NULL AND expires_at > ?3\n          AND email = (SELECT email FROM users WHERE id = ?2 AND email_verified = 1)\n          AND EXISTS (SELECT 1 FROM workspaces\n                      WHERE id = invitations.workspace_id AND closed_at IS NULL)\n          AND (EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = invitations.workspace_id AND user_id = invitations.invited_by AND role = 'admin')\n          AND (?4 IS NULL OR EXISTS (SELECT 1 FROM users\n            WHERE id = invitations.invited_by AND email_verified = 1\n              AND email IN (SELECT value FROM json_each(?4)))))",
+        params: [
+          "hash_irec_hank",
+          "usr_irec_hank",
+          1900000000029,
+          null,
+          "chg_irec_29",
+          1900000000029,
+        ],
+      },
+      {
+        sql: "UPDATE invitations SET accepted_while_unlisted = (?4 IS NOT NULL\n                 AND email NOT IN (SELECT value FROM json_each(?4))\n                 AND NOT EXISTS (SELECT 1 FROM memberships\n                   WHERE workspace_id = invitations.workspace_id AND user_id = ?2))\n               WHERE token_hash = ?1 AND accepted_at IS NULL AND revoked_at IS NULL AND expires_at > ?3\n          AND email = (SELECT email FROM users WHERE id = ?2 AND email_verified = 1)\n          AND EXISTS (SELECT 1 FROM workspaces\n                      WHERE id = invitations.workspace_id AND closed_at IS NULL)\n          AND (EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = invitations.workspace_id AND user_id = invitations.invited_by AND role = 'admin')\n          AND (?4 IS NULL OR EXISTS (SELECT 1 FROM users\n            WHERE id = invitations.invited_by AND email_verified = 1\n              AND email IN (SELECT value FROM json_each(?4)))))",
+        params: ["hash_irec_hank", "usr_irec_hank", 1900000000029, null],
+      },
+      {
+        sql: "INSERT INTO memberships (workspace_id, user_id, role, created_at)\n               SELECT workspace_id, ?2, role, ?3 FROM invitations WHERE token_hash = ?1 AND accepted_at IS NULL AND revoked_at IS NULL AND expires_at > ?3\n          AND email = (SELECT email FROM users WHERE id = ?2 AND email_verified = 1)\n          AND EXISTS (SELECT 1 FROM workspaces\n                      WHERE id = invitations.workspace_id AND closed_at IS NULL)\n          AND (EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = invitations.workspace_id AND user_id = invitations.invited_by AND role = 'admin')\n          AND (?4 IS NULL OR EXISTS (SELECT 1 FROM users\n            WHERE id = invitations.invited_by AND email_verified = 1\n              AND email IN (SELECT value FROM json_each(?4)))))\n               ON CONFLICT (workspace_id, user_id) DO NOTHING",
+        params: ["hash_irec_hank", "usr_irec_hank", 1900000000029, null],
+      },
+      {
+        sql: "UPDATE invitations SET accepted_at = ?3 WHERE token_hash = ?1 AND accepted_at IS NULL AND revoked_at IS NULL AND expires_at > ?3\n          AND email = (SELECT email FROM users WHERE id = ?2 AND email_verified = 1)\n          AND EXISTS (SELECT 1 FROM workspaces\n                      WHERE id = invitations.workspace_id AND closed_at IS NULL)\n          AND (EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = invitations.workspace_id AND user_id = invitations.invited_by AND role = 'admin')\n          AND (?4 IS NULL OR EXISTS (SELECT 1 FROM users\n            WHERE id = invitations.invited_by AND email_verified = 1\n              AND email IN (SELECT value FROM json_each(?4)))))",
+        params: ["hash_irec_hank", "usr_irec_hank", 1900000000029, null],
+      },
+      {
+        sql: "SELECT w.id, w.name, w.created_at, w.send_approval_required, m.role\n  FROM workspaces w JOIN memberships m ON m.workspace_id = w.id AND m.user_id = ?2\n  WHERE w.id = (SELECT workspace_id FROM invitations WHERE token_hash = ?1)",
+        params: ["hash_irec_hank", "usr_irec_hank"],
+      },
+    ],
+  },
+  {
+    call: "first",
+    statements: [
+      {
+        sql: "SELECT i.id, i.workspace_id, i.email, i.expires_at, i.accepted_at, i.revoked_at,\n                    w.closed_at IS NOT NULL AS closed,\n                    (EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = i.workspace_id AND user_id = i.invited_by AND role = 'admin')\n          AND (?3 IS NULL OR EXISTS (SELECT 1 FROM users\n            WHERE id = i.invited_by AND email_verified = 1\n              AND email IN (SELECT value FROM json_each(?3))))) AS inviter_admin,\n                    (SELECT email FROM users WHERE id = ?2 AND email_verified = 1) AS actor_email,\n                    (SELECT role FROM memberships\n                     WHERE workspace_id = i.workspace_id AND user_id = ?2) AS actor_role\n             FROM invitations i JOIN workspaces w ON w.id = i.workspace_id\n             WHERE i.token_hash = ?1",
+        params: ["hash_irec_bob2", "usr_irec_bob", null],
+      },
+    ],
+  },
+  {
+    call: "first",
+    statements: [
+      {
+        sql: "SELECT i.id, i.workspace_id, i.email, i.expires_at, i.accepted_at, i.revoked_at,\n                    w.closed_at IS NOT NULL AS closed,\n                    (EXISTS (SELECT 1 FROM memberships\n    WHERE workspace_id = i.workspace_id AND user_id = i.invited_by AND role = 'admin')\n          AND (?3 IS NULL OR EXISTS (SELECT 1 FROM users\n            WHERE id = i.invited_by AND email_verified = 1\n              AND email IN (SELECT value FROM json_each(?3))))) AS inviter_admin,\n                    (SELECT email FROM users WHERE id = ?2 AND email_verified = 1) AS actor_email,\n                    (SELECT role FROM memberships\n                     WHERE workspace_id = i.workspace_id AND user_id = ?2) AS actor_role\n             FROM invitations i JOIN workspaces w ON w.id = i.workspace_id\n             WHERE i.token_hash = ?1",
+        params: ["hash_irec_shut", "usr_irec_gina", null],
+      },
+    ],
+  },
+  {
+    call: "run",
+    statements: [
+      {
+        sql: "DELETE FROM invitations\n           WHERE revoked_at < ?1\n              OR (accepted_at IS NULL AND revoked_at IS NULL AND expires_at < ?1)\n              OR (accepted_at IS NOT NULL\n                  AND NOT EXISTS (SELECT 1 FROM memberships m JOIN users u ON u.id = m.user_id\n    WHERE m.workspace_id = invitations.workspace_id AND u.email = invitations.email))",
+        params: [1900000000032],
+      },
+    ],
+  },
+  {
+    call: "all",
+    statements: [
+      {
+        sql: "SELECT id, email, role, invited_by, issued_at, expires_at FROM invitations\n           WHERE workspace_id = ? AND accepted_at IS NULL AND revoked_at IS NULL ORDER BY issued_at, id",
+        params: ["wsp_irec_ann"],
+      },
+    ],
+  },
+];

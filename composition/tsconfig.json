@@ -1,0 +1,36 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    "lib": ["ES2024", "WebWorker"],
+    "types": []
+  },
+  "include": ["src"],
+  "references": [
+    {
+      "path": "../core"
+    },
+    {
+      "path": "../adapters/auth-better-auth"
+    },
+    {
+      "path": "../adapters/dns"
+    },
+    {
+      "path": "../adapters/email-fake"
+    },
+    {
+      "path": "../adapters/email-ses"
+    },
+    {
+      "path": "../adapters/webcrypto"
+    },
+    {
+      "path": "../surfaces/http"
+    },
+    {
+      "path": "../surfaces/mcp"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "composite": false,
+    "noEmit": true,
+    "emitDeclarationOnly": false,
+    "lib": ["ES2024", "WebWorker"],
+    "types": ["node"]
+  },
+  "include": [
+    "core/test",
+    "composition/test",
+    "adapters/email-fake/test",
+    "adapters/email-ses/test",
+    "adapters/dns/test",
+    "adapters/node-sqlite/test",
+    "adapters/node-http/test",
+    "adapters/postgres/test",
+    "adapters/auth-better-auth/test/postgres",
+    "adapters/webcrypto/test",
+    "adapters/smtp/test",
+    "apps/node/test",
+    "surfaces/http/test",
+    "surfaces/mcp/test",
+    "surfaces/api-client/test",
+    "cloud/infra/test",
+    "*/*/vitest.config.ts",
+    "adapters/auth-better-auth/vitest.pglite.config.ts",
+    "apps/dashboard/vite.config.ts",
+    "apps/node/vite.config.ts",
+    "core/vitest.config.ts",
+    "vitest.config.ts",
+    "vitest.postgres.config.ts",
+    "vitest.smoke.config.ts",
+    "eslint.config.js"
+  ]
+}

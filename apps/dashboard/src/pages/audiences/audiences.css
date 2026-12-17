@@ -1,0 +1,25 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* A saved name may fill all 128 characters without a space. */
+.audience-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.audience-list li {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.audience-list .button {
+  max-width: 100%;
+  white-space: normal;
+  text-align: start;
+}
+
+.audience-list .button[aria-pressed="true"] {
+  border-color: var(--accent);
+}

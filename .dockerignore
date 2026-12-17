@@ -1,0 +1,17 @@
+# The build context of apps/node/Dockerfile (ADR 0079, decision 23): no
+# environment files, which hold secrets, no private paths (ADR 0002), and
+# nothing built or installed on the host.
+**/.env
+**/.env.*
+**/.dev.vars*
+AGENTS.cloud.md
+cloud
+docs/cloud
+.git
+.github
+**/node_modules
+**/dist
+**/dist-stg
+**/.wrangler
+**/coverage
+**/*.tsbuildinfo

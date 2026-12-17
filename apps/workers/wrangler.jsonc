@@ -1,0 +1,83 @@
+// The `api` Worker for local development (`pnpm --filter @customer-lite/app-workers dev`).
+// Deployment configuration (account, routes, real queue and database IDs) is not in this file.
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "customer-lite-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  // Better Auth needs AsyncLocalStorage (ADR 0040). A fetch to a host on our own zone goes out
+  // through the public internet, never straight to an origin (ADR 0059: webhook egress).
+  "compatibility_flags": ["nodejs_als", "global_fetch_strictly_public"],
+  // The daily cleanup of expired sign-in rows (ADR 0040).
+  "triggers": { "crons": ["17 3 * * *"] },
+  // The dashboard (ADR 0028), built by `pnpm --filter @customer-lite/app-dashboard build`.
+  // The Worker runs first for every path: it sends the API's paths to the API and the rest
+  // to the assets, with no fallback: it answers a client route with index.html itself, and
+  // any other path that is no file with a 404 (composition's `serveDashboard`). Running first for
+  // asset requests too costs a Worker invocation each, and buys one tested list of the API's
+  // paths (composition's `isApiPath`) and the dashboard's headers on every response (its
+  // `serveDashboard`).
+  "assets": {
+    "directory": "../dashboard/dist",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "not_found_handling": "none",
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "PROJECTS", "class_name": "ProjectDO" }],
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ProjectDO"] }],
+  "queues": {
+    "producers": [
+      { "binding": "DELIVERIES", "queue": "deliveries" },
+      // Message event batches the project stores hand over (ADR 0059).
+      { "binding": "WEBHOOKS", "queue": "webhooks" },
+    ],
+    "consumers": [
+      { "queue": "deliveries", "max_batch_size": 10, "max_batch_timeout": 0 },
+      // Clicks the `tracker` Worker recorded (ADR 0046): applied to each project's store here.
+      // A click its project's store cannot take yet is retried, then kept on the dead-letter queue.
+      {
+        "queue": "tracking",
+        "max_batch_size": 50,
+        "max_batch_timeout": 5,
+        "max_retries": 10,
+        "dead_letter_queue": "tracking-dead-letter",
+      },
+      // Message event batches, posted to the projects' webhook endpoints (ADR 0059). At most 5
+      // per invocation, one below the 6 simultaneous outbound connections an invocation may
+      // hold. The consumer retries each batch on its own ladder and gives it up after its 8th
+      // attempt; retry_delay is the delay of a retry it does not set (a crash), long so a
+      // crashing deploy cannot use up the attempts in minutes; max_retries sits above the
+      // ladder, so only a batch whose consumer cannot run reaches the dead-letter queue.
+      {
+        "queue": "webhooks",
+        "max_batch_size": 5,
+        "max_batch_timeout": 1,
+        "max_retries": 20,
+        "retry_delay": 3600,
+        "dead_letter_queue": "webhooks-dead-letter",
+      },
+    ],
+  },
+  "d1_databases": [
+    {
+      "binding": "CONTROL_DB",
+      "database_name": "control",
+      "database_id": "local-control",
+      "migrations_dir": "../../adapters/cloudflare/migrations/control",
+    },
+  ],
+  "vars": {
+    // `fake` sends nothing real. `ses` needs the SES_* settings of docs/operations/amazon-ses-setup.md
+    // and an https: APP_ORIGIN; put its secrets in .dev.vars, never in this file.
+    "EMAIL_PROVIDER": "fake",
+    "FAKE_EMAIL_DUPLICATE_WEBHOOKS": "true",
+    "APP_ORIGIN": "http://localhost:8787",
+    // Approval links come back in the workflows.activate response; never in cloud mode (ADR 0033).
+    "SEND_APPROVAL_DELIVERY": "response",
+    // Sign-in (ADR 0040) also needs BETTER_AUTH_SECRET and ALLOWED_EMAILS in .dev.vars (CONTRIBUTING.md).
+    // MCP OAuth (ADR 0051): "true" here or in .dev.vars lets an MCP client connect by OAuth; the managed service's production: that ADR's production amendment.
+    "MCP_OAUTH": "false",
+  },
+}

@@ -1,0 +1,20 @@
+{
+  "name": "@customer-lite/adapter-smtp",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@customer-lite/core": "workspace:*",
+    "nodemailer": "10.6.3"
+  },
+  "devDependencies": {
+    "@customer-lite/testing-contracts": "workspace:*",
+    "@types/node": "24.19.2",
+    "mailparser": "3.15.2",
+    "smtp-server": "3.21.9",
+    "vitest": "4.1.12"
+  }
+}

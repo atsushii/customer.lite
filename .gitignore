@@ -1,0 +1,13 @@
+node_modules/
+dist/
+dist-stg/
+*.tsbuildinfo
+.wrangler/
+.dev.vars
+coverage/
+
+# Written by the Playwright MCP server when it runs in a checkout.
+.playwright-mcp/
+
+# An installation's settings for docker-compose.yml, which hold secrets.
+.env

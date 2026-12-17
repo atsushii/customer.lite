@@ -1,0 +1,14 @@
+{
+  "Status": 0,
+  "TC": false,
+  "RD": true,
+  "RA": true,
+  "AD": false,
+  "CD": false,
+  "Question": [{ "name": "www.example.test", "type": 16 }],
+  "Answer": [
+    { "name": "www.example.test", "type": 5, "TTL": 3600, "data": "example.test." },
+    { "name": "example.test", "type": 16, "TTL": 300, "data": "\"v=spf1 -all\"" },
+    { "name": "example.test", "type": 16, "TTL": 300, "data": "\"site-verification=abc\"" }
+  ]
+}

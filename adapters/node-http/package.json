@@ -1,0 +1,19 @@
+{
+  "name": "@customer-lite/adapter-node-http",
+  "version": "0.0.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@customer-lite/core": "workspace:*",
+    "undici": "8.12.4"
+  },
+  "devDependencies": {
+    "@customer-lite/testing-contracts": "workspace:*",
+    "@types/node": "24.19.2",
+    "vitest": "4.1.12"
+  }
+}

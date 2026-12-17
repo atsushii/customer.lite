@@ -1,0 +1,23 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    "types": ["@cloudflare/workers-types"]
+  },
+  "include": ["src"],
+  "references": [
+    {
+      "path": "../../core"
+    },
+    {
+      "path": "../../composition"
+    },
+    {
+      "path": "../../adapters/cloudflare"
+    },
+    {
+      "path": "../../adapters/webcrypto"
+    }
+  ]
+}

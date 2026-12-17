@@ -1,0 +1,11 @@
+{
+  "ResourceTenants": [
+    {
+      "TenantName": "contract-wsp_1",
+      "TenantId": "tn-0000000000000000000000000",
+      "ResourceArn": "arn:aws:ses:eu-west-1:123456789012:identity/mail.example.test",
+      "AssociatedTimestamp": 1795000100
+    }
+  ],
+  "NextToken": "AAAAAAAAAAAAAAAAAAAAAA=="
+}

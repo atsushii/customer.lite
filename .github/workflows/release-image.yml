@@ -1,0 +1,202 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+name: Release image
+
+# Publishes the Node root's image to ghcr.io/atsushii/customer.lite when a release tag vX.Y.Z is
+# pushed to the public repository (ADR 0079, amendment of 2026-12-12): built from the public tree
+# for amd64 and arm64, after CI's checks pass on the tagged commit, tagged X.Y.Z, and X.Y and latest
+# where no release is higher, signed with cosign, with build provenance and an SBOM. It uses the job
+# token alone.
+#
+# Every job runs only in the public repository. Expressions compare strings without regard to
+# case, so the repository's name alone would also match a private repository whose name differs
+# only in case; the private flag keeps it from running in any private repository.
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions: {}
+
+# Releases publish one at a time. GitHub keeps one waiting run per group: a tag pushed while one
+# release runs and another waits cancels the waiting one. Push one release tag at a time.
+concurrency:
+  group: release-image
+  cancel-in-progress: false
+
+jobs:
+  # A tag that is not a release (a pre-release, say), or that is not on main, fails here, first.
+  release:
+    name: Check the release tag
+    if: github.repository == 'atsushii/customer.lite' && !github.event.repository.private
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - run: |
+          git tag --list --merged origin/main | sh scripts/release-image-tags.sh "$GITHUB_REF_NAME"
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+
+  # CI's checks on the tagged commit: `check`, the `node` job (the image built on the runner and its
+  # smoke scenario), and `oss-build`.
+  checks:
+    name: Checks
+    if: github.repository == 'atsushii/customer.lite' && !github.event.repository.private
+    needs: release
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+
+  # Builds and pushes the image by its digest alone, with no tag, then starts it on each platform.
+  publish:
+    name: Build, push by digest, and start
+    if: github.repository == 'atsushii/customer.lite' && !github.event.repository.private
+    needs: [release, checks]
+    runs-on: ubuntu-latest
+    # arm64 builds and starts under emulation.
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      # Pushes to this repository's package on GHCR with the job token.
+      packages: write
+    env:
+      IMAGE: ghcr.io/atsushii/customer.lite
+    outputs:
+      digest: ${{ steps.build.outputs.digest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          # A release builds from nothing cached.
+          package-manager-cache: false
+      # The tree the image is built from, as scripts/build-node-image.sh builds it: the committed
+      # files without the private paths, and the private packages stripped from the workspace.
+      # In the public repository the copy's lockfile must be the committed one, unchanged.
+      - run: |
+          sh scripts/copy-public-tree.sh "$RUNNER_TEMP/public"
+          cmp pnpm-lock.yaml "$RUNNER_TEMP/public/pnpm-lock.yaml"
+      # A release builds from nothing cached, with every tool pinned: QEMU's image and BuildKit's
+      # by digest, buildx by version.
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+        with:
+          image: docker.io/tonistiigi/binfmt:qemu-v10.2.3@sha256:400a4873b838d1b89194d982c45e5fb3cda4593fbfd7e08a02e76b03b21166f0
+          cache-image: false
+          platforms: arm64
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+        with:
+          version: v0.39.1
+          cache-binary: false
+          driver-opts: image=docker.io/moby/buildkit:v0.35.2@sha256:806a47f64ca083ba5729962932a9a5221cce2caf09948e20e671161835091f0c
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: version
+        run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+      - id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: ${{ runner.temp }}/public
+          file: ${{ runner.temp }}/public/apps/node/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          # No tag yet: the tag job names the tags once the image has started and is signed.
+          outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
+          # The Dockerfile labels the source and the license; the release adds its version.
+          labels: |
+            org.opencontainers.image.version=${{ steps.version.outputs.version }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          # The registry reads a multi-arch image's details from its index.
+          annotations: |
+            index:org.opencontainers.image.source=https://github.com/atsushii/customer.lite
+            index:org.opencontainers.image.licenses=AGPL-3.0-only
+            index:org.opencontainers.image.version=${{ steps.version.outputs.version }}
+            index:org.opencontainers.image.description=Customer messaging automation for indie developers, on Node and Postgres
+          provenance: mode=max
+          sbom: true
+      # The pushed image starts on each platform: its command line loads the whole bundle and,
+      # given no command, refuses to start naming the commands, with no database needed.
+      - env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          for platform in linux/amd64 linux/arm64; do
+            status=0
+            docker run --rm --platform "$platform" "$IMAGE@$DIGEST" start-check > "$RUNNER_TEMP/start.log" 2>&1 || status=$?
+            if [ "$status" -ne 1 ] || ! grep -q "refusing to start: command must be one of" "$RUNNER_TEMP/start.log"; then
+              cat "$RUNNER_TEMP/start.log"
+              echo "the image did not start on $platform" >&2
+              exit 1
+            fi
+          done
+
+  # Signs the pushed digest, then gives it the release's tags: a tag never names an unsigned image.
+  # A re-run signs and tags the same digest again.
+  tag:
+    name: Sign and tag
+    if: github.repository == 'atsushii/customer.lite' && !github.event.repository.private
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      # Adds the tags to this repository's package on GHCR with the job token.
+      packages: write
+      # cosign's keyless signature: the job's OIDC identity token, no key or secret.
+      id-token: write
+    env:
+      IMAGE: ghcr.io/atsushii/customer.lite
+      DIGEST: ${{ needs.publish.outputs.digest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # Every tag, so the tags are named from the releases as they are now.
+          fetch-depth: 0
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+        with:
+          version: v0.39.1
+          cache-binary: false
+          driver: docker
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      # A release's version names one image for good: a re-run that built another digest stops here.
+      # Only "not found" means the version is not tagged yet; any other error stops the release.
+      - run: |
+          status=0
+          docker buildx imagetools inspect "$IMAGE:${GITHUB_REF_NAME#v}" --format '{{json .Manifest.Digest}}' \
+            > "$RUNNER_TEMP/tagged" 2>&1 || status=$?
+          if [ "$status" -eq 0 ]; then
+            if [ "$(cat "$RUNNER_TEMP/tagged")" != "\"$DIGEST\"" ]; then
+              echo "$IMAGE:${GITHUB_REF_NAME#v} already names $(cat "$RUNNER_TEMP/tagged"); a version is never moved" >&2
+              exit 1
+            fi
+          elif ! grep -q -i -E "not found|manifest unknown" "$RUNNER_TEMP/tagged"; then
+            cat "$RUNNER_TEMP/tagged" >&2
+            exit 1
+          fi
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      - run: cosign sign --yes "$IMAGE@$DIGEST"
+      # Named here, right before tagging, from the release tags on main, so a late release, a re-run,
+      # or a stray tag never moves X.Y or latest back. Each tag must then name the signed digest.
+      - run: |
+          git tag --list --merged origin/main | sh scripts/release-image-tags.sh "$GITHUB_REF_NAME" > "$RUNNER_TEMP/image-tags"
+          while IFS= read -r tag; do
+            docker buildx imagetools create --tag "$IMAGE:$tag" "$IMAGE@$DIGEST"
+            tagged=$(docker buildx imagetools inspect "$IMAGE:$tag" --format '{{json .Manifest.Digest}}')
+            if [ "$tagged" != "\"$DIGEST\"" ]; then
+              echo "$IMAGE:$tag names $tagged, not $DIGEST" >&2
+              exit 1
+            fi
+          done < "$RUNNER_TEMP/image-tags"

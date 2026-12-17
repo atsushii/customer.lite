@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# The database of `pnpm test:postgres`, the real-Postgres test tier (ADR 0079,
+# decision 26), and nothing else: it is no way to run Customer.lite. The tests
+# create and drop their own roles and databases, so TEST_DATABASE_URL names the
+# image's superuser. No password has a default, and the port listens on
+# 127.0.0.1 only.
+#
+#   export TEST_POSTGRES_PASSWORD="$(openssl rand -hex 16)"
+#   docker compose -f docker-compose.test.yml up -d --wait
+#   TEST_DATABASE_URL="postgres://postgres:$TEST_POSTGRES_PASSWORD@127.0.0.1:55432/postgres" pnpm test:postgres
+#   docker compose -f docker-compose.test.yml down
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_PASSWORD: ${TEST_POSTGRES_PASSWORD:?set TEST_POSTGRES_PASSWORD to a new random password}
+      # The C collation that apps/node requires (ADR 0079, decision 6).
+      POSTGRES_INITDB_ARGS: --locale=C --encoding=UTF8
+    ports:
+      - "127.0.0.1:${TEST_POSTGRES_PORT:-55432}:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 2s
+      timeout: 5s
+      retries: 30

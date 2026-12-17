@@ -1,0 +1,33 @@
+{
+  "name": "@customer-lite/app-workers",
+  "version": "0.0.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "dev:setup": "pnpm --filter @customer-lite/app-dashboard build && sh dev/setup.sh",
+    "dev": "pnpm --filter @customer-lite/app-dashboard build && wrangler dev"
+  },
+  "dependencies": {
+    "@customer-lite/adapter-cloudflare": "workspace:*",
+    "@customer-lite/adapter-webcrypto": "workspace:*",
+    "@customer-lite/composition": "workspace:*",
+    "@customer-lite/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.6.0",
+    "@cloudflare/workers-types": "5.20261107.1",
+    "@customer-lite/adapter-email-fake": "workspace:*",
+    "@customer-lite/adapter-email-ses": "workspace:*",
+    "@customer-lite/api-client": "workspace:*",
+    "@customer-lite/surface-http": "workspace:*",
+    "@customer-lite/testing-acceptance": "workspace:*",
+    "@customer-lite/testing-contracts": "workspace:*",
+    "standardwebhooks": "1.3.0",
+    "vitest": "4.1.12",
+    "wrangler": "4.158.0"
+  }
+}

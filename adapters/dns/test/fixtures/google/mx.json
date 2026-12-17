@@ -1,0 +1,22 @@
+{
+  "Status": 0,
+  "TC": false,
+  "RD": true,
+  "RA": true,
+  "AD": false,
+  "CD": false,
+  "Question": [
+    {
+      "name": "mail.example.test.",
+      "type": 15
+    }
+  ],
+  "Answer": [
+    {
+      "name": "mail.example.test.",
+      "type": 15,
+      "TTL": 3600,
+      "data": "10 feedback-smtp.us-east-1.amazonses.com."
+    }
+  ]
+}
