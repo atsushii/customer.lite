@@ -17,6 +17,7 @@ const shared = { environment: "node", fileParallelism: false, testTimeout: 30_00
 export default defineConfig({
   test: {
     fileParallelism: false,
+    globalSetup: ["adapters/postgres/test/require-password-authentication.ts"],
     projects: [
       {
         test: {

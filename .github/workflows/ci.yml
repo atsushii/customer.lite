@@ -94,9 +94,10 @@ jobs:
       postgres:
         image: postgres:17
         env:
-          # A throwaway server that lives for this job alone and holds no data: it trusts
-          # connections instead of carrying a password in this file.
-          POSTGRES_HOST_AUTH_METHOD: trust
+          # A throwaway server that lives for this job alone and holds no data, so its password
+          # can sit in this file. It must check passwords, as docker-compose.test.yml's and an
+          # installation's do: under trust a wrong password logs in, and the tier refuses to run.
+          POSTGRES_PASSWORD: postgres
           # The C collation that apps/node requires (ADR 0079, decision 6).
           POSTGRES_INITDB_ARGS: --locale=C --encoding=UTF8
         ports:
@@ -118,7 +119,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm test:postgres
         env:
-          TEST_DATABASE_URL: postgres://postgres@localhost:5432/postgres
+          TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
       # The image's production dependencies have no known high or critical advisory (decision 24).
       - run: pnpm audit --prod --audit-level=high
       # The image, built from the public tree on the runner and never pushed; then `all` in

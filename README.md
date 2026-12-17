@@ -4,6 +4,8 @@ Customer messaging automation for indie developers, operated from your own AI as
 
 Customer.lite stores your customers and their events, and runs workflows that send them email. Every API action is also an MCP tool, so an assistant such as Claude Code can create workflows, check who would get what, make them live after you confirm, and read back what was sent. Customer.lite itself makes no LLM calls: workflows run on saved rules.
 
+Run it yourself, or use the managed service at [customerlite.io](https://customerlite.io).
+
 Customer.lite is an independent project, not affiliated with any other company.
 
 ## Who it is for
@@ -38,7 +40,7 @@ Not built yet, among others: inbound webhooks from other services, outbound webh
 
 ## Ways to run it
 
-- **Managed service:** a hosted Customer.lite is built on this code. It runs on Cloudflare, sends through Amazon SES, and has plan limits and billing turned on.
+- **Managed service:** a hosted Customer.lite at [customerlite.io](https://customerlite.io), built on this code. It runs on Cloudflare, sends through Amazon SES, and has plan limits and billing turned on.
 - **Self-hosting on Cloudflare:** works today, with your own Cloudflare account (and Amazon SES for real mail), and no plan limits or billing. There is no one-command installer yet; see [Self-hosting](docs/self-hosting.md).
 - **Self-hosting with Docker and Postgres:** one container and Postgres with `docker compose`, on any machine that runs Docker. Pull a released image from `ghcr.io/atsushii/customer.lite`, or build it from the source. See [Self-hosting with Docker and Postgres](docs/self-hosting-docker.md).
 
