@@ -14,3 +14,9 @@ peerDependencyRules:
   allowedVersions:
     # openapi-typescript 7 declares typescript ^5; its generator runs on 6 (surfaces/api-client tests).
     openapi-typescript>typescript: "6"
+
+overrides:
+  # miniflare 5.20261104.0-beta (through wrangler and @cloudflare/vitest-plugin) pins ws 8.21.0,
+  # which has GHSA-37g9-w4hg-h9qr (fixed in 8.23.0). Scoped to that miniflare version, so the
+  # override stops applying when miniflare moves; then delete it (`pnpm why ws` shows the result).
+  miniflare@5.20261104.0-beta>ws: 8.23.3
